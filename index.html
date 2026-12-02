@@ -2124,6 +2124,41 @@
       }).join("");
     }
 
+    // Durata in "X min YY s"
+    function formatDuration(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(total / 60);
+      const sec = total % 60;
+      return m + " min " + String(sec).padStart(2, "0") + " s";
+    }
+
+    // Solo per "3A. Le spese non sono ancora pronte":
+    // restituisce { running, ms } oppure null se non è una riga di attesa o non c'è un tempo calcolabile.
+    function getWaitInfo(l) {
+      if (!l || l.label !== STEP_LABELS.WAIT) return null;
+      const live = appState.activeSessions.find(function (s) {
+        return s.vanId === l.vanId && s.driverName === l.driverName && s.step === "WAIT" && s.timestamps && s.timestamps.WAIT === l.ts;
+      });
+      if (live) return { running: true, ms: Date.now() - l.ts };
+      let endTs = null;
+      appState.logs.forEach(function (x) {
+        if (x.label === STEP_LABELS.LOADING && x.vanId === l.vanId && x.driverName === l.driverName && x.route === l.route && x.ts >= l.ts) {
+          if (endTs === null || x.ts < endTs) endTs = x.ts;
+        }
+      });
+      if (endTs === null) return null;
+      return { running: false, ms: endTs - l.ts };
+    }
+
+    function waitLineHtml(l) {
+      const w = getWaitInfo(l);
+      if (!w) return "";
+      if (w.running) {
+        return '<div style="color:#fcd34d;font-size:0.86rem;margin-top:3px;">⏱ In attesa: <strong class="wait-timer" data-start="' + l.ts + '">' + formatDuration(w.ms) + '</strong></div>';
+      }
+      return '<div style="color:#fcd34d;font-size:0.86rem;margin-top:3px;">⏱ Tempo di attesa spese: <strong>' + formatDuration(w.ms) + '</strong></div>';
+    }
+
     function renderHistoryList(targetElementId) {
       const el = document.getElementById(targetElementId);
       if (!el) return;
@@ -2141,6 +2176,7 @@
           '<strong>' + escapeHtml(l.driverName) + '</strong>' +
           '</div>' +
           '<div style="color:#e2e8f0;">' + escapeHtml(l.label) + '</div>' +
+          waitLineHtml(l) +
           '</div>' +
           '<span class="log-time">' + escapeHtml(l.timeStr) + '</span>' +
           '</div>'
@@ -2152,7 +2188,9 @@
       const lines = ["📋 *REPORT BAIA CARICO LIVE*"];
       appState.logs.slice().reverse().forEach(function (l) {
         const vanTag = String(l.vanId).startsWith("Jolly") ? l.vanId : "#" + l.vanId;
-        lines.push("• [" + l.timeStr + "] " + vanTag + " (" + l.route + ") - " + l.driverName + ": " + l.label);
+        const w = getWaitInfo(l);
+        const waitTxt = w ? (w.running ? " ⏱ attesa in corso: " : " ⏱ tempo di attesa: ") + formatDuration(w.ms) : "";
+        lines.push("• [" + l.timeStr + "] " + vanTag + " (" + l.route + ") - " + l.driverName + ": " + l.label + waitTxt);
       });
       return lines.join("\n");
     }
@@ -2646,6 +2684,14 @@
 
     restoreSession();
     initSupabaseRealtime();
+
+    // cronometro dell'attesa spese: scorre ogni secondo
+    setInterval(function () {
+      document.querySelectorAll(".wait-timer").forEach(function (el) {
+        const start = Number(el.getAttribute("data-start"));
+        if (start) el.textContent = formatDuration(Date.now() - start);
+      });
+    }, 1000);
 
     // aggiorna i "x min fa" e rinfresca la vista corriere
     setInterval(function () {
