@@ -216,7 +216,7 @@
 
     .van-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -224,13 +224,19 @@
     .van-card-btn {
       border: 2px solid rgba(255,255,255,0.2);
       border-radius: 16px;
-      padding: 22px 14px;
-      font-size: 1.55rem;
+      padding: 14px 10px;
+      min-height: 84px;
+      font-size: 1.35rem;
       font-weight: 900;
+      line-height: 1.15;
+      text-align: center;
+      overflow-wrap: anywhere;
       cursor: pointer;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      min-width: 0;
       box-shadow: 0 6px 16px rgba(0,0,0,0.28);
     }
 
@@ -594,8 +600,11 @@
     <section id="viewSelectVan" class="hidden">
       <div class="card">
         <h2 id="welcomeDriverTitle">Ciao!</h2>
-        <p class="sub">Seleziona il <strong>numero del furgone</strong> oppure <strong>Jolly 1</strong> / <strong>Jolly 2</strong> in caso di avaria.</p>
+        <p class="sub" style="font-size:0.8rem;">Seleziona il tuo furgone</p>
         <div class="van-grid" id="vanSelectionGrid"></div>
+        <div style="margin-top:14px;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openChangeMyPasswordModal()">🔑 Cambia la mia password</button>
+        </div>
       </div>
     </section>
 
@@ -612,6 +621,16 @@
       </div>
     </section>
 
+    <!-- BUON LAVORO (dopo la partenza) -->
+    <section id="viewGoodWork" class="hidden">
+      <div class="card" style="text-align:center;padding:36px 18px;">
+        <div style="font-size:3rem;line-height:1;margin-bottom:12px;">🚚</div>
+        <h2 id="goodWorkTitle" style="font-size:1.6rem;">Buon lavoro!</h2>
+        <p class="sub" style="margin-bottom:22px;">Partenza registrata. Furgone e giro sono di nuovo liberi per gli altri.</p>
+        <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" onclick="goToSelectVan()">Scegli un nuovo furgone</button>
+      </div>
+    </section>
+
     <!-- PULSANTIERA OPERATIVA CORRIERE -->
     <section id="viewDriverApp" class="hidden">
       <div class="card" style="padding:14px 16px;">
@@ -623,7 +642,10 @@
               <span id="activeVanRouteBadge"></span>
             </div>
           </div>
-          <button type="button" class="pill-btn" onclick="tryChangeVanOrRoute()">Cambia Furgone / Giro</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="pill-btn" onclick="tryChangeVanOrRoute()">Cambia Furgone / Giro</button>
+            <button type="button" class="pill-btn" onclick="openChangeMyPasswordModal()">🔑 Cambia password</button>
+          </div>
         </div>
       </div>
 
@@ -744,9 +766,9 @@
 
       <div class="card">
         <h3>Gestione Furgoni</h3>
-        <p class="sub">Aggiungi numeri di targa o rimuovi mezzi. Ogni nuovo furgone riceve un colore ad alto contrasto.</p>
+        <p class="sub">Aggiungi furgoni (numeri e/o lettere) o rimuovi mezzi. Ogni nuovo furgone riceve un colore ad alto contrasto.</p>
         <div style="display:flex;gap:8px;">
-          <input type="text" id="newVanInput" placeholder="Numero furgone (es. 715)" />
+          <input type="text" id="newVanInput" placeholder="Furgone (es. 715 o AB123)" />
           <button type="button" class="btn btn-primary btn-sm" onclick="adminAddVan()">Aggiungi</button>
         </div>
         <div class="chip-list" id="adminVanList"></div>
@@ -1343,7 +1365,7 @@
         const drv = appState.drivers.find(function (d) { return d.id === currentUser.driverId; });
         if (!drv) {
           logoutUser();
-          openBlockModal("Profilo non trovato", "Il tuo profilo non risulta più registrato. Accedi di nuovo o registrati.");
+          openBlockModal("Accesso rimosso", "Il tuo accesso è stato eliminato dal Gestionale Capo. Per rientrare devi registrarti di nuovo.");
           return;
         }
         if (!drv.active) {
@@ -1447,7 +1469,7 @@
 
     function showOnlyView(viewId) {
       if (currentUser) saveSession();
-      ["viewAuth", "viewSelectVan", "viewSelectRoute", "viewDriverApp", "viewAdminPanel"].forEach(function (id) {
+      ["viewAuth", "viewSelectVan", "viewSelectRoute", "viewGoodWork", "viewDriverApp", "viewAdminPanel"].forEach(function (id) {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
       renderTopbar();
@@ -1735,6 +1757,11 @@
       showOnlyView("viewSelectVan");
     }
 
+    function goToGoodWork() {
+      document.getElementById("goodWorkTitle").textContent = "Buon lavoro, " + currentUser.name + "!";
+      showOnlyView("viewGoodWork");
+    }
+
     function selectVan(vanId) {
       const me = { id: currentUser.driverId, name: currentUser.name };
       const holder = vanTakenBy(appState, vanId, me.id);
@@ -2012,8 +2039,8 @@
       if (targetStep === "DEPART") {
         currentUser.vanId = null;
         currentUser.route = null;
-        showToast("Partenza registrata: " + timeStr + ". Furgone e giro liberi per gli altri.");
-        goToSelectVan();
+        showToast("Partenza registrata: " + timeStr);
+        goToGoodWork();
         return;
       }
 
@@ -2153,6 +2180,68 @@
     }
 
     // ==========================================
+    // PASSWORD DEL CORRIERE (la cambia quando vuole)
+    // ==========================================
+    function openChangeMyPasswordModal() {
+      if (!currentUser || currentUser.role !== "driver") return;
+      const backdrop = document.getElementById("modalBackdrop");
+      const box = document.getElementById("modalBox");
+      box.className = "modal-box";
+      document.getElementById("modalTitle").textContent = "Cambia la tua password";
+      document.getElementById("modalBody").innerHTML =
+        '<div class="field"><label>Password attuale</label><input type="password" id="myOldPass" autocomplete="current-password" /></div>' +
+        '<div class="field"><label>Nuova password (min. 4 caratteri)</label><input type="password" id="myNewPass" autocomplete="new-password" /></div>' +
+        '<div class="field"><label>Ripeti la nuova password</label><input type="password" id="myNewPass2" autocomplete="new-password" /></div>';
+      document.getElementById("modalActions").innerHTML =
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">Annulla</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="saveMyNewPassword()">Salva</button>';
+      backdrop.classList.remove("hidden");
+    }
+
+    async function saveMyNewPassword() {
+      if (!currentUser || currentUser.role !== "driver") return;
+      if (Date.now() < authLockUntil) { closeModal(); isAuthLocked(); return; }
+      const oldP = document.getElementById("myOldPass").value.trim();
+      const newP = document.getElementById("myNewPass").value.trim();
+      const newP2 = document.getElementById("myNewPass2").value.trim();
+      const driverId = currentUser.driverId;
+      closeModal();
+
+      if (!oldP || !newP || !newP2) { openBlockModal("Compila tutti i campi", "Inserisci la password attuale e quella nuova due volte."); return; }
+      if (newP.length < 4) { openBlockModal("Password troppo corta", "La nuova password deve avere almeno 4 caratteri."); return; }
+      if (newP !== newP2) { openBlockModal("Password diverse", "La nuova password e la ripetizione non coincidono."); return; }
+      if (newP === oldP) { openBlockModal("Password uguale", "La nuova password deve essere diversa da quella attuale."); return; }
+
+      const drv = appState.drivers.find(function (d) { return d.id === driverId; });
+      if (!drv) { openBlockModal("Profilo non trovato", "Il tuo profilo non risulta più registrato."); return; }
+
+      let valid = false;
+      let cred = null;
+      try {
+        if (drv.cred) valid = await verifyCredential(oldP, drv.cred);
+        else if (typeof drv.password === "string") valid = drv.password === oldP;
+        if (valid) cred = await makeCredential(newP);
+      } catch (e) {
+        cryptoUnavailableModal();
+        return;
+      }
+      if (!valid) {
+        registerAuthFail();
+        openBlockModal("Password attuale errata", "La password attuale che hai scritto non è corretta.");
+        return;
+      }
+      authFails = 0;
+      const ok = mutate(function (st) {
+        const d = st.drivers.find(function (x) { return x.id === driverId; });
+        if (!d) return false;
+        d.cred = cred;
+        delete d.password;
+      });
+      if (!ok) { openBlockModal("Profilo non trovato", "Il tuo profilo non risulta più registrato."); return; }
+      showToast("Password aggiornata");
+    }
+
+    // ==========================================
     // GESTIONALE CAPO
     // ==========================================
     function openAdminPanel() {
@@ -2249,6 +2338,7 @@
             '<button type="button" class="pill-btn ' + (d.active ? "danger" : "") + '" onclick="adminToggleDriver(\'' + escapeJsStr(d.id) + '\')">' +
             (d.active ? "Sospendi Accesso" : "Riattiva Accesso") +
             '</button>' +
+            '<button type="button" class="pill-btn danger" onclick="adminDeleteDriver(\'' + escapeJsStr(d.id) + '\')">Elimina Accesso</button>' +
             '</div>' +
             '</div>'
           );
@@ -2347,13 +2437,13 @@
 
     function adminAddVan() {
       const input = document.getElementById("newVanInput");
-      const raw = input.value.trim().replace(/\D/g, "");
+      const raw = input.value.trim().replace(/\s+/g, " ").replace(/[^A-Za-z0-9 \-]/g, "").trim().slice(0, 20);
       if (!raw) {
-        openBlockModal("Inserisci solo numeri", "Scrivi il numero della targa (es. 715) senza lettere.");
+        openBlockModal("Nome furgone non valido", "Scrivi il furgone usando lettere e/o numeri (es. 715 oppure AB123).");
         return;
       }
       const ok = mutate(function (st) {
-        if (st.vans.some(function (v) { return v.id === raw; })) return false;
+        if (st.vans.some(function (v) { return String(v.id).toLowerCase() === raw.toLowerCase(); })) return false;
         const usedIndices = st.vans.map(function (v) { return v.colorIndex % DISTINCT_PALETTE.length; });
         let chosenIdx = st.vans.length % DISTINCT_PALETTE.length;
         for (let i = 0; i < DISTINCT_PALETTE.length; i++) {
@@ -2431,6 +2521,35 @@
       });
       renderAdminPanel();
       if (nowActive !== null) showToast(nowActive ? "Accesso riattivato" : "Accesso sospeso");
+    }
+
+    function adminDeleteDriver(driverId) {
+      const d = appState.drivers.find(function (x) { return x.id === driverId; });
+      if (!d) return;
+      openConfirmModal(
+        "Eliminare l'accesso?",
+        "Vuoi eliminare l'accesso di <strong>" + escapeHtml(d.name) + "</strong> (@" + escapeHtml(d.username) + ")? " +
+        "Non potrà più entrare, e l'eventuale furgone o giro che ha scelto verrà liberato. Gli orari già registrati restano nel registro. " +
+        "Per rientrare dovrà registrarsi di nuovo.",
+        "Sì, elimina",
+        function () { doDeleteDriver(driverId); }
+      );
+    }
+
+    function doDeleteDriver(driverId) {
+      const now = Date.now();
+      const timeStr = formatClock(new Date(now));
+      const ok = mutate(function (st) {
+        const d = st.drivers.find(function (x) { return x.id === driverId; });
+        if (!d) return false;
+        const s = st.activeSessions.find(function (x) { return x.driverId === driverId; });
+        if (s) pushLog(st, s.driverName, s.vanId, s.route, "4. Accesso eliminato dal Capo (mezzo liberato)", now, timeStr);
+        st.drivers = st.drivers.filter(function (x) { return x.id !== driverId; });
+        st.activeSessions = st.activeSessions.filter(function (x) { return x.driverId !== driverId; });
+        st.assignments = st.assignments.filter(function (x) { return x.driverId !== driverId; });
+      });
+      renderAdminPanel();
+      if (ok) showToast("Accesso eliminato");
     }
 
     function adminEditDriver(driverId) {
