@@ -2185,12 +2185,16 @@
     }
 
     function buildTextReport() {
-      const lines = ["📋 *REPORT BAIA CARICO LIVE*"];
+      const d = new Date();
+      const dateStr = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+      const lines = ["📋 *REPORT BAIA CARICO LIVE* — " + dateStr];
       appState.logs.slice().reverse().forEach(function (l) {
         const vanTag = String(l.vanId).startsWith("Jolly") ? l.vanId : "#" + l.vanId;
+        // tolgo la numerazione dei passaggi (1., 2., 3A., 3B., 4.) dal testo del report
+        const cleanLabel = String(l.label).replace(/^\s*\d+[A-Za-z]?\.\s*/, "");
         const w = getWaitInfo(l);
         const waitTxt = w ? (w.running ? " ⏱ attesa in corso: " : " ⏱ tempo di attesa: ") + formatDuration(w.ms) : "";
-        lines.push("• [" + l.timeStr + "] " + vanTag + " (" + l.route + ") - " + l.driverName + ": " + l.label + waitTxt);
+        lines.push("• [" + l.timeStr + "] " + vanTag + " (*" + l.route + "*) - " + l.driverName + ": " + cleanLabel + waitTxt);
       });
       return lines.join("\n");
     }
