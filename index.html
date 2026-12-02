@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BaiaCarico Live</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    .topbar {
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn.danger { border-color: rgba(239,68,68,0.55); color: #fca5a5; }
+    .pill-btn.admin { border-color: rgba(245,158,11,0.65); color: #fcd34d; }
+    .pill-btn.live { border-color: rgba(16,185,129,0.65); color: #6ee7b7; }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 8px 0;
+      letter-spacing: -0.02em;
+    }
+
+    p.sub {
+      margin: 0 0 16px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .mode-tab {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .mode-tab.active.admin-tab {
+      background: var(--warning);
+      color: #0f172a;
+    }
+
+    .field { margin-bottom: 12px; }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--primary); }
+
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm {
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      width: auto;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .van-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .van-card-btn {
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 22px 14px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+    }
+
+    .van-card-btn:active { transform: scale(0.96); }
+
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .route-btn {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 20px 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .route-btn:hover { border-color: var(--primary); }
+    .route-btn:active { transform: scale(0.97); }
+
+    .van-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      border: 1px solid rgba(255,255,255,0.24);
+    }
+
+    .bay-banner {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .bay-free {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .bay-full {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    .bay-count {
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .step-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-btn {
+      width: 100%;
+      text-align: left;
+      padding: 18px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-btn:active { transform: scale(0.985); }
+
+    .step-btn .step-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .step-btn .step-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 3px;
+    }
+
+    .step-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .step-btn.state-ready {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.18);
+    }
+    .step-btn.state-ready .step-tag {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .step-btn.state-done {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .step-btn.state-done .step-tag {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .step-btn.state-waiting {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.22);
+    }
+    .step-btn.state-waiting .step-tag {
+      background: var(--warning);
+      color: #0f172a;
+    }
+
+    .step-btn.state-locked {
+      opacity: 0.56;
+      border-style: dashed;
+    }
+    .step-btn.state-locked .step-tag {
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .live-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .live-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-status-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .st-arrived { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    .st-up { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .st-wait { background: rgba(245,158,11,0.25); color: #fcd34d; }
+    .st-loading { background: rgba(168,85,247,0.25); color: #d8b4fe; }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .log-item:last-child { border-bottom: none; }
+
+    .log-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-box.modal-error {
+      border-color: var(--danger);
+      background: #1f1218;
+    }
+
+    .modal-title {
+      font-size: 1.22rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .modal-error .modal-title { color: #fca5a5; }
+
+    .modal-text {
+      color: #e2e8f0;
+      font-size: 0.96rem;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .manage-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .manage-chip button {
+      background: rgba(0,0,0,0.38);
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #020617;
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      z-index: 120;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>BaiaCarico Live</span>
+    </div>
+    <div class="topbar-actions" id="topbarActions"></div>
+  </header>
+
+  <main class="container">
+
+    <div id="syncWarn" class="card hidden" style="border-color:rgba(239,68,68,0.65);background:rgba(239,68,68,0.12);padding:14px 16px;">
+      <strong>⚠ Sincronizzazione non attiva</strong>
+      <div style="font-size:0.86rem;color:#fecaca;margin-top:4px;">Ogni telefono vede solo i propri dati. Inserisci l'URL del progetto Supabase nello script per far comunicare tutti gli account in tempo reale.</div>
+    </div>
+
+    <!-- ACCESSO -->
+    <section id="viewAuth">
+      <div class="card">
+        <div class="mode-switch">
+          <button type="button" class="mode-tab active" id="tabModeDriver" onclick="switchAuthRole('driver')">Corriere</button>
+          <button type="button" class="mode-tab" id="tabModeAdmin" onclick="switchAuthRole('admin')">Gestionale Capo</button>
+        </div>
+
+        <div id="authDriverBox">
+          <h2>Accesso Corrieri</h2>
+          <p class="sub">Accedi con il tuo profilo o registrati per segnare gli orari di carico.</p>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="btnShowLogin" onclick="toggleDriverAuthMode('login')">Ho già un profilo</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" id="btnShowRegister" onclick="toggleDriverAuthMode('register')">Nuovo Corriere</button>
+          </div>
+
+          <div id="driverLoginForm">
+            <div class="field">
+              <label>Nome Utente</label>
+              <input type="text" id="loginUser" placeholder="Inserisci nome utente" autocomplete="username" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="loginPass" placeholder="Inserisci password" autocomplete="current-password" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="handleDriverLogin()">Entra in Turno</button>
+          </div>
+
+          <div id="driverRegisterForm" class="hidden">
+            <div class="field">
+              <label>Nome e Cognome</label>
+              <input type="text" id="regName" placeholder="Nome e cognome" />
+            </div>
+            <div class="field">
+              <label>Scegli Nome Utente</label>
+              <input type="text" id="regUser" placeholder="Scegli nome utente" />
+            </div>
+            <div class="field">
+              <label>Crea Password</label>
+              <input type="password" id="regPass" placeholder="Scegli una password" />
+            </div>
+            <button type="button" class="btn btn-success" onclick="handleDriverRegister()">Crea Profilo ed Entra</button>
+          </div>
+        </div>
+
+        <div id="authAdminBox" class="hidden">
+          <h2>Accesso Gestionale Capo</h2>
+          <p class="sub" id="adminAuthHint">Controllo banchina in tempo reale, sblocco mezzi, gestione furgoni, camion e accessi.</p>
+          <div class="field">
+            <label>PIN Gestionale</label>
+            <input type="password" id="adminPinInput" placeholder="Inserisci PIN" autocomplete="current-password" />
+          </div>
+          <div class="field hidden" id="adminPinConfirmWrap">
+            <label>Conferma PIN</label>
+            <input type="password" id="adminPinConfirm" placeholder="Ripeti il PIN" autocomplete="new-password" />
+          </div>
+          <button type="button" class="btn btn-warning" id="adminLoginBtn" onclick="handleAdminLogin()">Apri Control Room</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELEZIONA FURGONE -->
+    <section id="viewSelectVan" class="hidden">
+      <div class="card">
+        <h2 id="welcomeDriverTitle">Ciao!</h2>
+        <p class="sub">Seleziona il <strong>numero del furgone</strong> oppure <strong>Jolly 1</strong> / <strong>Jolly 2</strong> in caso di avaria.</p>
+        <div class="van-grid" id="vanSelectionGrid"></div>
+      </div>
+    </section>
+
+    <!-- SELEZIONA CAMION / GIRO -->
+    <section id="viewSelectRoute" class="hidden">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <span id="chosenVanBadge"></span>
+          <button type="button" class="pill-btn" onclick="goToSelectVan()">← Cambia Furgone</button>
+        </div>
+        <h2>Seleziona Giro / Camion</h2>
+        <p class="sub">Scegli la denominazione del giro assegnato per questo carico.</p>
+        <div class="route-grid" id="routeSelectionGrid"></div>
+      </div>
+    </section>
+
+    <!-- PULSANTIERA OPERATIVA CORRIERE -->
+    <section id="viewDriverApp" class="hidden">
+      <div class="card" style="padding:14px 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;">In turno adesso</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
+              <strong id="activeDriverName" style="font-size:1.05rem;"></strong>
+              <span id="activeVanRouteBadge"></span>
+            </div>
+          </div>
+          <button type="button" class="pill-btn" onclick="tryChangeVanOrRoute()">Cambia Furgone / Giro</button>
+        </div>
+      </div>
+
+      <div id="bayStatusBanner" class="bay-banner bay-free">
+        <div>
+          <div style="font-weight:900;font-size:1rem;" id="bayStatusHeadline">BAIA LIBERA — PUOI SALIRE</div>
+          <div style="font-size:0.84rem;color:#cbd5e1;margin-top:2px;" id="bayStatusSub">Posti occupati in banchina</div>
+        </div>
+        <div class="bay-count" id="bayStatusCounter">0 / 2</div>
+      </div>
+
+      <div class="card">
+        <h3>Pulsantiera Carico</h3>
+        <p class="sub">Segui i passaggi in ordine. Ogni clic registra l'orario esatto.</p>
+
+        <div class="step-stack">
+          <button type="button" class="step-btn" id="btnStepArrived" onclick="handleDriverStep('ARRIVED')">
+            <div>
+              <span class="step-title">1. Sono nel punto di carico</span>
+              <span class="step-desc">Segnala il tuo arrivo al punto di carico (cliccabile anche a baia piena)</span>
+            </div>
+            <span class="step-tag" id="tagStepArrived">Da fare</span>
+          </button>
+
+          <button type="button" class="step-btn" id="btnStepUp" onclick="handleDriverStep('UP')">
+            <div>
+              <span class="step-title">2. Salgo a caricare</span>
+              <span class="step-desc">Entra in banchina (solo se c'è posto libero)</span>
+            </div>
+            <span class="step-tag" id="tagStepUp">Bloccato</span>
+          </button>
+
+          <button type="button" class="step-btn" id="btnStepWait" onclick="handleDriverStep('WAIT')">
+            <div>
+              <span class="step-title">3A. Le spese non sono ancora pronte</span>
+              <span class="step-desc">Resta attivo finché non ti consegnano la merce</span>
+            </div>
+            <span class="step-tag" id="tagStepWait">Bloccato</span>
+          </button>
+
+          <button type="button" class="step-btn" id="btnStepReady" onclick="handleDriverStep('LOADING')">
+            <div>
+              <span class="step-title">3B. Le spese sono pronte, carico ora</span>
+              <span class="step-desc">Conferma che stai caricando il furgone</span>
+            </div>
+            <span class="step-tag" id="tagStepReady">Bloccato</span>
+          </button>
+
+          <button type="button" class="step-btn" id="btnStepDepart" onclick="handleDriverStep('DEPART')">
+            <div>
+              <span class="step-title">4. Parto adesso</span>
+              <span class="step-desc">Chiude il carico e libera subito il posto in baia</span>
+            </div>
+            <span class="step-tag" id="tagStepDepart">Bloccato</span>
+          </button>
+        </div>
+
+        <div id="undoBox" class="hidden" style="margin-top:14px;">
+          <button type="button" class="btn btn-ghost btn-sm" style="width:100%;border-color:rgba(239,68,68,0.45);color:#fca5a5;" onclick="askUndoLastStep()">
+            Ho cliccato per sbaglio — Annulla ultimo passaggio
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px 0;">Situazione Baia & Colleghi Live</h3>
+        <p class="sub">Controlla chi è in banchina, chi aspetta le spese e gli orari esatti di ciascun mezzo.</p>
+        <div id="liveBayList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h3 style="margin:0;">Cronologia Orari</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="pill-btn" onclick="copyReportWhatsApp()">Copia WhatsApp</button>
+            <button type="button" class="pill-btn" onclick="exportReportTxt()">Esporta TXT</button>
+          </div>
+        </div>
+        <div id="historyLogList"></div>
+      </div>
+    </section>
+
+    <!-- GESTIONALE CAPO -->
+    <section id="viewAdminPanel" class="hidden">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2>Control Room Banchina</h2>
+            <p class="sub" style="margin-bottom:0;">Gestione emergenze, sblocco mezzi e capienza massima.</p>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="adminClearAllBay()">Libera Tutta la Baia</button>
+        </div>
+
+        <div style="margin-top:16px;padding:14px;background:var(--bg);border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <strong>Posti Max in Baia</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">Quanti furgoni possono salire contemporaneamente</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="pill-btn" onclick="changeCapacity(-1)">−</button>
+            <strong id="adminCapacityVal" style="font-size:1.3rem;min-width:24px;text-align:center;">2</strong>
+            <button type="button" class="pill-btn" onclick="changeCapacity(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px 0;">Mezzi Attivi & Sblocco Errori</h3>
+        <p class="sub">Sblocca o fai avanzare mezzi bloccati per errore o telefono scarico.</p>
+        <div id="adminActiveList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px 0;">Furgoni e Giri Scelti (non ancora partiti)</h3>
+        <p class="sub">Se un corriere ha scelto un furgone o un giro e non lo usa più (telefono spento, errore), liberalo da qui.</p>
+        <div id="adminClaimsList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Gestione Furgoni</h3>
+        <p class="sub">Aggiungi numeri di targa o rimuovi mezzi. Ogni nuovo furgone riceve un colore ad alto contrasto.</p>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newVanInput" placeholder="Numero furgone (es. 715)" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="adminAddVan()">Aggiungi</button>
+        </div>
+        <div class="chip-list" id="adminVanList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Gestione Camion / Giri</h3>
+        <p class="sub">Aggiungi o rimuovi le denominazioni dei giri (es. Camion 5, Camion 6, Extra).</p>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newRouteInput" placeholder="Es. Camion 7" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="adminAddRoute()">Aggiungi</button>
+        </div>
+        <div class="chip-list" id="adminRouteList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Gestione Corrieri & Accessi</h3>
+        <p class="sub">Modifica nomi, credenziali o sospendi/riattiva l'accesso dei corrieri.</p>
+        <div id="adminDriversList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Sicurezza</h3>
+        <p class="sub">Le password dei corrieri e il PIN sono salvati cifrati: nemmeno tu puoi leggerle, ma puoi reimpostarle.</p>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openChangePinModal()">Cambia PIN Gestionale</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h3 style="margin:0;">Registro Completo Giornata</h3>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="pill-btn" onclick="copyReportWhatsApp()">Copia WhatsApp</button>
+            <button type="button" class="pill-btn danger" onclick="adminClearLogs()">Svuota Registro</button>
+          </div>
+        </div>
+        <div id="adminHistoryList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalBox" class="modal-box">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-text" id="modalBody"></div>
+      <div id="modalActions" style="display:flex;gap:10px;justify-content:flex-end;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // ==========================================
+    // CONFIGURAZIONE SUPABASE REALTIME
+    // ==========================================
+    const SUPABASE_URL = "https://eozcgkfdjuvvsanvzepq.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_SRUQv4I-ZxmPaw2F9hmNJg_Rj1UJN-0";
+    const SUPABASE_TABLE = "baia_stato";
+    const SUPABASE_ROW_ID = "main";
+    const POLL_MS = 5000;      // controllo di sicurezza se il realtime si interrompe
+    const MAX_LOGS = 500;
+    const CLIENT_ID = "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+    const DISTINCT_PALETTE = [
+      { bg: "#2563eb", text: "#ffffff" },
+      { bg: "#10b981", text: "#042f1e" },
+      { bg: "#9333ea", text: "#ffffff" },
+      { bg: "#f97316", text: "#1c0a00" },
+      { bg: "#ec4899", text: "#ffffff" },
+      { bg: "#06b6d4", text: "#042f38" },
+      { bg: "#eab308", text: "#1f1600" },
+      { bg: "#ef4444", text: "#ffffff" },
+      { bg: "#14b8a6", text: "#042f2e" },
+      { bg: "#6366f1", text: "#ffffff" },
+      { bg: "#84cc16", text: "#142602" },
+      { bg: "#f43f5e", text: "#ffffff" }
+    ];
+
+    const JOLLY_STYLES = {
+      "Jolly 1": { bg: "#facc15", text: "#111827" },
+      "Jolly 2": { bg: "#fb7185", text: "#111827" }
+    };
+
+    const STEP_LABELS = {
+      ARRIVED: "1. Sono nel punto di carico",
+      UP: "2. Salgo a caricare",
+      WAIT: "3A. Le spese non sono ancora pronte",
+      LOADING: "3B. Le spese sono pronte, carico ora",
+      DEPART: "4. Parto adesso (Baia liberata)"
+    };
+
+    const STORAGE_KEY = "baiacarico_live_definitivo_v2";
+    let memoryFallback = null;
+    let supabaseClient = null;
+    let realtimeConnected = false;
+    let syncError = false;
+    let lastSyncErrorText = "";
+
+    function formatErr(e) {
+      if (!e) return "Errore sconosciuto";
+      let t = (e.code ? e.code + ": " : "") + (e.message || String(e));
+      if (e.hint) t += " — " + e.hint;
+      return t;
+    }
+
+    function showSyncError() {
+      openBlockModal(
+        "Errore di sincronizzazione",
+        "Ultimo errore ricevuto da Supabase:<br><br><strong>" + escapeHtml(lastSyncErrorText || "nessun dettaglio (probabile problema di rete)") + "</strong>"
+      );
+    }
+
+    // --- stato di sincronizzazione ---
+    let remoteVersion = null;   // versione dell'ultima riga remota vista (null = riga inesistente)
+    let pending = [];           // modifiche locali non ancora confermate dal server
+    let flushing = false;
+    let deferredRow = null;
+    let retryTimer = null;
+
+    // ==========================================
+    // UTILITY
+    // ==========================================
+    function isSupabaseConfigured() {
+      return (
+        typeof SUPABASE_URL === "string" &&
+        SUPABASE_URL.startsWith("https://") &&
+        !SUPABASE_URL.includes("INSERISCI_QUI") &&
+        typeof SUPABASE_KEY === "string" &&
+        SUPABASE_KEY.trim().length > 10 &&
+        window.supabase &&
+        typeof window.supabase.createClient === "function"
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Usata dentro onclick="..." : prima escape JS, poi escape HTML dell'attributo
+    function escapeJsStr(str) {
+      return escapeHtml(String(str == null ? "" : str).replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+    }
+
+    // fetch "semplice": converte gli header in un oggetto normale.
+    // Serve nei browser/anteprime che intercettano fetch e non riescono a copiare oggetti Headers
+    // (errore "DataCloneError: Headers object could not be cloned").
+    function plainFetch(url, opts) {
+      opts = opts || {};
+      const h = {};
+      const src = opts.headers;
+      if (src) {
+        if (Array.isArray(src)) src.forEach(function (pair) { h[pair[0]] = pair[1]; });
+        else if (typeof src.forEach === "function") src.forEach(function (v, k) { h[k] = v; });
+        else Object.keys(src).forEach(function (k) { h[k] = src[k]; });
+      }
+      const o = { method: opts.method || "GET", headers: h };
+      if (opts.body !== undefined && opts.body !== null) o.body = opts.body;
+      const target = (typeof url === "string") ? url : (url && url.url ? url.url : String(url));
+      return window.fetch(target, o);
+    }
+
+    // ==========================================
+    // SESSIONE: dopo l'accesso si resta dentro anche se la pagina viene ricaricata
+    // ==========================================
+    const SESSION_KEY = "baiacarico_session_v1";
+    const ADMIN_SESSION_MAX_MS = 12 * 60 * 60 * 1000; // il Capo resta dentro 12 ore
+
+    function saveSession() {
+      if (!currentUser) return;
+      try {
+        window.localStorage.setItem(SESSION_KEY, JSON.stringify({
+          role: currentUser.role,
+          driverId: currentUser.driverId || null,
+          name: currentUser.name,
+          vanId: currentUser.vanId || null,
+          route: currentUser.route || null,
+          ts: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function clearSession() {
+      try { window.localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    function restoreSession() {
+      let saved = null;
+      try {
+        const raw = window.localStorage.getItem(SESSION_KEY);
+        saved = raw ? JSON.parse(raw) : null;
+      } catch (e) { saved = null; }
+      if (!saved || typeof saved !== "object") return;
+
+      if (saved.role === "admin") {
+        if (!appState.adminAuth || !saved.ts || Date.now() - saved.ts > ADMIN_SESSION_MAX_MS) { clearSession(); return; }
+        currentUser = { role: "admin", name: "Capo / Coordinatore" };
+        openAdminPanel();
+        return;
+      }
+
+      if (saved.role === "driver" && saved.driverId) {
+        const drv = appState.drivers.find(function (d) { return d.id === saved.driverId; });
+        if (!drv || !drv.active) { clearSession(); return; }
+        currentUser = { role: "driver", driverId: drv.id, name: drv.name, vanId: null, route: null };
+        goToDriverStart();
+        return;
+      }
+      clearSession();
+    }
+
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    function safeReadStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return memoryFallback;
+      }
+    }
+
+    function safeWriteStorage(data) {
+      memoryFallback = data;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function formatClock(dateObj) {
+      const h = String(dateObj.getHours()).padStart(2, "0");
+      const m = String(dateObj.getMinutes()).padStart(2, "0");
+      const s = String(dateObj.getSeconds()).padStart(2, "0");
+      return h + ":" + m + ":" + s;
+    }
+
+    function formatShortClock(ts) {
+      if (!ts) return "--:--";
+      const d = new Date(ts);
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    function minutesAgo(ts) {
+      if (!ts) return "";
+      const diff = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      return diff === 0 ? "adesso" : diff + " min fa";
+    }
+
+    // ==========================================
+    // SICUREZZA: password e PIN salvati come hash (PBKDF2 + salt)
+    // ==========================================
+    function bufToHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+
+    function randomSalt() {
+      const a = new Uint8Array(16);
+      crypto.getRandomValues(a);
+      return bufToHex(a);
+    }
+
+    async function hashSecret(secret, saltHex) {
+      if (!window.crypto || !window.crypto.subtle) throw new Error("no-crypto");
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: enc.encode(saltHex), iterations: 100000, hash: "SHA-256" },
+        key,
+        256
+      );
+      return bufToHex(bits);
+    }
+
+    async function makeCredential(secret) {
+      const salt = randomSalt();
+      return { salt: salt, hash: await hashSecret(secret, salt) };
+    }
+
+    async function verifyCredential(secret, cred) {
+      if (!cred || !cred.salt || !cred.hash) return false;
+      return (await hashSecret(secret, cred.salt)) === cred.hash;
+    }
+
+    function cryptoUnavailableModal() {
+      openBlockModal("Connessione non sicura", "Il browser non permette la cifratura delle password. Apri il sito con l'indirizzo <strong>https://</strong> (quello di Netlify).");
+    }
+
+    // blocco anti tentativi ripetuti (solo su questo dispositivo)
+    let authFails = 0;
+    let authLockUntil = 0;
+
+    function isAuthLocked() {
+      if (Date.now() < authLockUntil) {
+        const sec = Math.ceil((authLockUntil - Date.now()) / 1000);
+        openBlockModal("Troppi tentativi", "Attendi <strong>" + sec + " secondi</strong> prima di riprovare.");
+        return true;
+      }
+      return false;
+    }
+
+    function registerAuthFail() {
+      authFails += 1;
+      if (authFails >= 5) {
+        authFails = 0;
+        authLockUntil = Date.now() + 30000;
+      }
+    }
+
+    // ==========================================
+    // STATO
+    // ==========================================
+    function getDefaultState() {
+      return {
+        capacity: 2,
+        vans: [
+          { id: "640", isJolly: false, colorIndex: 0 },
+          { id: "049", isJolly: false, colorIndex: 1 },
+          { id: "048", isJolly: false, colorIndex: 2 },
+          { id: "010", isJolly: false, colorIndex: 3 },
+          { id: "Jolly 1", isJolly: true, colorIndex: 6 },
+          { id: "Jolly 2", isJolly: true, colorIndex: 4 }
+        ],
+        routes: ["Camion 1", "Camion 2", "Camion 3", "Camion 4", "Camion 5", "Camion 6"],
+        drivers: [],
+        activeSessions: [],
+        assignments: [],
+        logs: [],
+        adminAuth: null
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = getDefaultState();
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
+      return {
+        capacity: typeof raw.capacity === "number" && raw.capacity >= 1 ? raw.capacity : base.capacity,
+        vans: Array.isArray(raw.vans) && raw.vans.length ? raw.vans : base.vans,
+        routes: Array.isArray(raw.routes) && raw.routes.length ? raw.routes : base.routes,
+        drivers: Array.isArray(raw.drivers) ? raw.drivers.filter(function (d) { return d && d.id && d.username; }) : [],
+        activeSessions: Array.isArray(raw.activeSessions)
+          ? raw.activeSessions
+              .filter(function (x) { return x && typeof x === "object" && x.driverId && x.vanId; })
+              .map(function (x) {
+                return Object.assign({}, x, { timestamps: (x.timestamps && typeof x.timestamps === "object") ? x.timestamps : {} });
+              })
+          : [],
+        assignments: Array.isArray(raw.assignments)
+          ? raw.assignments.filter(function (a) { return a && a.driverId && a.vanId; })
+          : [],
+        logs: Array.isArray(raw.logs) ? raw.logs.slice(0, MAX_LOGS) : [],
+        adminAuth: (raw.adminAuth && raw.adminAuth.salt && raw.adminAuth.hash) ? { salt: raw.adminAuth.salt, hash: raw.adminAuth.hash } : null
+      };
+    }
+
+    let appState = normalizeState(safeReadStorage());
+    let currentUser = null;
+    safeWriteStorage(appState);
+
+    function pushLog(st, driverName, vanId, route, label, ts, timeStr) {
+      const id = "log_" + ts + "_" + vanId + "_" + String(label).slice(0, 4);
+      if (st.logs.some(function (l) { return l.id === id; })) return;
+      st.logs.unshift({ id: id, timeStr: timeStr, ts: ts, driverName: driverName, vanId: vanId, route: route, label: label });
+      if (st.logs.length > MAX_LOGS) st.logs.length = MAX_LOGS;
+    }
+
+    // Chi occupa un furgone o un giro (scelto ma non ancora partito). Restituisce il nome o null.
+    function vanTakenBy(st, vanId, exceptDriverId) {
+      const a = st.assignments.find(function (x) { return x.vanId === vanId && x.driverId !== exceptDriverId; });
+      if (a) return a.driverName;
+      const sess = st.activeSessions.find(function (x) { return x.vanId === vanId && x.driverId !== exceptDriverId; });
+      return sess ? sess.driverName : null;
+    }
+
+    function routeTakenBy(st, route, exceptDriverId) {
+      const a = st.assignments.find(function (x) { return x.route === route && x.driverId !== exceptDriverId; });
+      if (a) return a.driverName;
+      const sess = st.activeSessions.find(function (x) { return x.route === route && x.driverId !== exceptDriverId; });
+      return sess ? sess.driverName : null;
+    }
+
+    function bayCount(st) {
+      return st.activeSessions.filter(function (s) { return ["UP", "WAIT", "LOADING"].indexOf(s.step) !== -1; }).length;
+    }
+
+    // ==========================================
+    // SINCRONIZZAZIONE: ogni modifica viene applicata in locale subito
+    // e poi salvata con controllo di versione. Se un altro utente ha salvato
+    // nel frattempo, si riparte dal suo stato e la modifica viene riapplicata
+    // (nessun dato altrui viene sovrascritto).
+    // ==========================================
+    function mutate(fn) {
+      if (fn(appState) === false) return false;
+      safeWriteStorage(appState);
+      if (supabaseClient) {
+        pending.push(fn);
+        flush();
+      }
+      return true;
+    }
+
+    function setSyncError(v) {
+      if (syncError !== v) {
+        syncError = v;
+        renderTopbar();
+      }
+    }
+
+    async function fetchRemoteRow() {
+      try {
+        const res = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select("payload,version")
+          .eq("id", SUPABASE_ROW_ID)
+          .maybeSingle();
+        if (res.error) { lastSyncErrorText = formatErr(res.error); setSyncError(true); return null; }
+        setSyncError(false);
+        if (!res.data) return { payload: null, version: null };
+        return { payload: res.data.payload, version: Number(res.data.version) };
+      } catch (e) {
+        lastSyncErrorText = formatErr(e);
+        setSyncError(true);
+        return null;
+      }
+    }
+
+    async function casPush(snapshot) {
+      const nowIso = new Date().toISOString();
+      if (remoteVersion === null) {
+        const ins = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .insert({ id: SUPABASE_ROW_ID, payload: snapshot, version: 1, updated_at: nowIso });
+        if (!ins.error) return { ok: true, version: 1 };
+        if (ins.error.code === "23505") return { ok: false };
+        throw ins.error;
+      }
+      const upd = await supabaseClient
+        .from(SUPABASE_TABLE)
+        .update({ payload: snapshot, version: remoteVersion + 1, updated_at: nowIso })
+        .eq("id", SUPABASE_ROW_ID)
+        .eq("version", remoteVersion)
+        .select("version");
+      if (upd.error) throw upd.error;
+      if (upd.data && upd.data.length) return { ok: true, version: Number(upd.data[0].version) };
+      return { ok: false };
+    }
+
+    // Riparte dallo stato remoto e riapplica le modifiche locali ancora in attesa
+    function rebaseOn(row) {
+      remoteVersion = row.version;
+      if (!row.payload || typeof row.payload !== "object" || Object.keys(row.payload).length === 0) return;
+      appState = normalizeState(row.payload);
+      let dropped = 0;
+      pending = pending.filter(function (fn) {
+        if (fn(appState) === false) { dropped += 1; return false; }
+        return true;
+      });
+      safeWriteStorage(appState);
+      if (dropped > 0) showToast("Un altro utente ha cambiato la situazione: operazione non più valida");
+      refreshCurrentVisibleView();
+    }
+
+    function onRemoteRow(row) {
+      if (flushing) {
+        if (!deferredRow || row.version > deferredRow.version) deferredRow = row;
+        return;
+      }
+      if (remoteVersion !== null && row.version <= remoteVersion) return;
+      rebaseOn(row);
+    }
+
+    async function flush() {
+      if (flushing || !supabaseClient) return;
+      flushing = true;
+      let attempts = 0;
+      try {
+        while (pending.length) {
+          const n = pending.length;
+          const snapshot = JSON.parse(JSON.stringify(appState));
+          let res;
+          try {
+            res = await casPush(snapshot);
+          } catch (e) {
+            console.error("Errore salvataggio Supabase:", e && e.message ? e.message : e);
+            lastSyncErrorText = formatErr(e);
+            setSyncError(true);
+            attempts += 1;
+            if (attempts > 6) break;
+            await sleep(1500);
+            continue;
+          }
+          if (res.ok) {
+            remoteVersion = res.version;
+            pending.splice(0, n);
+            setSyncError(false);
+            attempts = 0;
+          } else {
+            const latest = await fetchRemoteRow();
+            attempts += 1;
+            if (!latest) { if (attempts > 6) break; await sleep(1500); continue; }
+            rebaseOn(latest);
+            if (attempts > 25) break;
+          }
+        }
+      } finally {
+        flushing = false;
+      }
+      if (pending.length && !retryTimer) {
+        retryTimer = setTimeout(function () { retryTimer = null; flush(); }, 4000);
+      }
+      if (deferredRow) {
+        const r = deferredRow;
+        deferredRow = null;
+        onRemoteRow(r);
+      }
+    }
+
+    async function pollRemote() {
+      if (!supabaseClient || flushing || document.hidden) return;
+      try {
+        const res = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select("version")
+          .eq("id", SUPABASE_ROW_ID)
+          .maybeSingle();
+        if (res.error) { lastSyncErrorText = formatErr(res.error); setSyncError(true); return; }
+        setSyncError(false);
+        if (!res.data) return;
+        const v = Number(res.data.version);
+        if (remoteVersion === null || v > remoteVersion) {
+          const row = await fetchRemoteRow();
+          if (row && row.version !== null) onRemoteRow(row);
+        }
+      } catch (e) {
+        lastSyncErrorText = formatErr(e);
+        setSyncError(true);
+      }
+    }
+
+    async function initSupabaseRealtime() {
+      renderTopbar();
+      renderAdminAuthUi();
+      if (!isSupabaseConfigured()) return;
+
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+          global: { fetch: plainFetch }
+        });
+
+        const row = await fetchRemoteRow();
+        if (row && row.version !== null) {
+          rebaseOn(row);
+        } else if (row) {
+          // tabella vuota: carico lo stato locale come stato iniziale
+          pending.push(function () { return true; });
+          flush();
+        }
+
+        supabaseClient
+          .channel("baiacarico-" + CLIENT_ID)
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: SUPABASE_TABLE, filter: "id=eq." + SUPABASE_ROW_ID },
+            function (change) {
+              const r = change && change.new;
+              if (r && r.payload && typeof r.payload === "object" && r.version !== undefined) {
+                onRemoteRow({ payload: r.payload, version: Number(r.version) });
+              }
+            }
+          )
+          .subscribe(function (status) {
+            realtimeConnected = status === "SUBSCRIBED";
+            if (realtimeConnected) pollRemote();
+            renderTopbar();
+          });
+
+        setInterval(pollRemote, POLL_MS);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) pollRemote(); });
+        window.addEventListener("online", function () { flush(); pollRemote(); });
+      } catch (err) {
+        console.error("Errore inizializzazione Supabase:", err);
+        setSyncError(true);
+      }
+    }
+
+    function refreshCurrentVisibleView() {
+      renderAdminAuthUi();
+      if (!currentUser) return;
+      if (currentUser.role === "driver") {
+        const drv = appState.drivers.find(function (d) { return d.id === currentUser.driverId; });
+        if (!drv) {
+          logoutUser();
+          openBlockModal("Profilo non trovato", "Il tuo profilo non risulta più registrato. Accedi di nuovo o registrati.");
+          return;
+        }
+        if (!drv.active) {
+          logoutUser();
+          openBlockModal("Accesso Sospeso", "Il tuo accesso corriere è stato sospeso dal Gestionale Capo.");
+          return;
+        }
+        const isHidden = function (id) { return document.getElementById(id).classList.contains("hidden"); };
+        const onVan = !isHidden("viewSelectVan");
+        const onRoute = !isHidden("viewSelectRoute");
+        const onApp = !isHidden("viewDriverApp");
+        const sess = getMyActiveSession();
+        const asg = appState.assignments.find(function (a) { return a.driverId === currentUser.driverId; });
+
+        if (sess) {
+          currentUser.vanId = sess.vanId;
+          currentUser.route = sess.route;
+          if (onApp) renderDriverApp();
+          else if (onVan || onRoute) goToDriverStart();
+        } else if (onApp) {
+          if (!asg || !asg.route) {
+            showToast("Furgone o giro non più assegnati: riscegli");
+            goToDriverStart();
+          } else {
+            currentUser.vanId = asg.vanId;
+            currentUser.route = asg.route;
+            renderDriverApp();
+          }
+        } else if (onRoute) {
+          if (!asg || asg.vanId !== currentUser.vanId) {
+            showToast("Il furgone non è più assegnato a te: riscegli");
+            goToSelectVan();
+          } else {
+            renderRouteScreen();
+          }
+        } else if (onVan) {
+          goToSelectVan();
+        }
+      } else if (currentUser.role === "admin") {
+        if (!document.getElementById("viewAdminPanel").classList.contains("hidden")) {
+          renderAdminPanel();
+        }
+      }
+    }
+
+    // ==========================================
+    // UI DI BASE
+    // ==========================================
+    function getVanStyle(vanId) {
+      if (JOLLY_STYLES[vanId]) return JOLLY_STYLES[vanId];
+      const found = appState.vans.find(function (v) { return v.id === vanId; });
+      const idx = found ? (found.colorIndex % DISTINCT_PALETTE.length) : 0;
+      return DISTINCT_PALETTE[idx];
+    }
+
+    function renderVanBadgeHtml(vanId, routeText) {
+      const st = getVanStyle(vanId);
+      const label = String(vanId).startsWith("Jolly") ? escapeHtml(vanId) : "#" + escapeHtml(vanId);
+      const extra = routeText ? " • " + escapeHtml(routeText) : "";
+      return '<span class="van-badge" style="background:' + st.bg + ';color:' + st.text + ';">' + label + extra + '</span>';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 2500);
+    }
+
+    function openBlockModal(title, message) {
+      const backdrop = document.getElementById("modalBackdrop");
+      const box = document.getElementById("modalBox");
+      box.className = "modal-box modal-error";
+      document.getElementById("modalTitle").textContent = "⛔ " + title;
+      document.getElementById("modalBody").innerHTML = message;
+      document.getElementById("modalActions").innerHTML =
+        '<button type="button" class="btn btn-danger" onclick="closeModal()">Ho capito, torno indietro</button>';
+      backdrop.classList.remove("hidden");
+    }
+
+    function openConfirmModal(title, message, confirmText, onConfirm) {
+      const backdrop = document.getElementById("modalBackdrop");
+      const box = document.getElementById("modalBox");
+      box.className = "modal-box";
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = message;
+      document.getElementById("modalActions").innerHTML =
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">No, lascia così</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" id="modalConfirmYes">' + escapeHtml(confirmText) + '</button>';
+      document.getElementById("modalConfirmYes").onclick = function () {
+        closeModal();
+        onConfirm();
+      };
+      backdrop.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    function showOnlyView(viewId) {
+      if (currentUser) saveSession();
+      ["viewAuth", "viewSelectVan", "viewSelectRoute", "viewDriverApp", "viewAdminPanel"].forEach(function (id) {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      renderTopbar();
+    }
+
+    function renderTopbar() {
+      const bar = document.getElementById("topbarActions");
+      const configured = isSupabaseConfigured();
+      let syncTag;
+      if (!configured) syncTag = '<span class="pill-btn danger">Solo locale ⚠</span>';
+      else if (syncError) syncTag = '<button type="button" class="pill-btn danger" onclick="showSyncError()">Offline ⓘ</button>';
+      else if (realtimeConnected) syncTag = '<span class="pill-btn live">Live ●</span>';
+      else syncTag = '<span class="pill-btn">Sync ' + (POLL_MS / 1000) + 's</span>';
+
+      const warn = document.getElementById("syncWarn");
+      if (warn) warn.classList.toggle("hidden", configured);
+
+      if (!currentUser) {
+        bar.innerHTML = syncTag;
+        return;
+      }
+      if (currentUser.role === "admin") {
+        bar.innerHTML =
+          syncTag +
+          '<span class="pill-btn admin">Modalità Capo</span>' +
+          '<button type="button" class="pill-btn danger" onclick="logoutUser()">Esci</button>';
+      } else {
+        bar.innerHTML =
+          syncTag +
+          '<button type="button" class="pill-btn admin" onclick="switchToAdminFromDriver()">Gestionale</button>' +
+          '<button type="button" class="pill-btn danger" onclick="logoutUser()">Esci</button>';
+      }
+    }
+
+    function switchAuthRole(role) {
+      const isDriver = role === "driver";
+      document.getElementById("tabModeDriver").classList.toggle("active", isDriver);
+      document.getElementById("tabModeAdmin").classList.toggle("active", !isDriver);
+      document.getElementById("tabModeAdmin").classList.toggle("admin-tab", !isDriver);
+      document.getElementById("authDriverBox").classList.toggle("hidden", !isDriver);
+      document.getElementById("authAdminBox").classList.toggle("hidden", isDriver);
+    }
+
+    function toggleDriverAuthMode(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("driverLoginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("driverRegisterForm").classList.toggle("hidden", isLogin);
+      document.getElementById("btnShowLogin").className = isLogin ? "btn btn-primary btn-sm" : "btn btn-ghost btn-sm";
+      document.getElementById("btnShowRegister").className = !isLogin ? "btn btn-primary btn-sm" : "btn btn-ghost btn-sm";
+    }
+
+    function renderAdminAuthUi() {
+      const needsSetup = !appState.adminAuth;
+      const wrap = document.getElementById("adminPinConfirmWrap");
+      if (wrap) wrap.classList.toggle("hidden", !needsSetup);
+      const hint = document.getElementById("adminAuthHint");
+      if (hint) {
+        hint.textContent = needsSetup
+          ? "Primo accesso: crea il PIN del Gestionale (almeno 6 caratteri) e conservalo. Solo chi lo conosce potrà aprire il Control Room."
+          : "Controllo banchina in tempo reale, sblocco mezzi, gestione furgoni, camion e accessi.";
+      }
+      const btn = document.getElementById("adminLoginBtn");
+      if (btn) btn.textContent = needsSetup ? "Crea PIN e apri Control Room" : "Apri Control Room";
+    }
+
+    // ==========================================
+    // ACCESSI
+    // ==========================================
+    async function handleDriverLogin() {
+      if (isAuthLocked()) return;
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value.trim();
+      if (!u || !p) {
+        openBlockModal("Dati mancanti", "Inserisci sia il nome utente che la password.");
+        return;
+      }
+      const drv = appState.drivers.find(function (d) { return d.username.toLowerCase() === u; });
+      let valid = false;
+      try {
+        if (drv && drv.cred) valid = await verifyCredential(p, drv.cred);
+        else if (drv && typeof drv.password === "string") valid = drv.password === p; // profili vecchi
+      } catch (e) {
+        cryptoUnavailableModal();
+        return;
+      }
+      if (!drv || !valid) {
+        registerAuthFail();
+        openBlockModal("Accesso non riuscito", "Nome utente o password non corretti, oppure profilo non registrato.");
+        return;
+      }
+      if (!drv.active) {
+        openBlockModal("Accesso Sospeso", "Il tuo profilo è stato disabilitato dal Gestionale Capo.");
+        return;
+      }
+      authFails = 0;
+      if (!drv.cred) {
+        // aggiorno un profilo vecchio: la password in chiaro viene sostituita da un hash
+        try {
+          const cred = await makeCredential(p);
+          mutate(function (st) {
+            const d = st.drivers.find(function (x) { return x.id === drv.id; });
+            if (!d) return false;
+            d.cred = cred;
+            delete d.password;
+          });
+        } catch (e) {}
+      }
+      enterDriverSession(drv);
+    }
+
+    async function handleDriverRegister() {
+      const name = document.getElementById("regName").value.trim();
+      const u = document.getElementById("regUser").value.trim().toLowerCase();
+      const p = document.getElementById("regPass").value.trim();
+      if (!name || !u || !p) {
+        openBlockModal("Compila tutti i campi", "Inserisci nome, username e password.");
+        return;
+      }
+      if (p.length < 4) {
+        openBlockModal("Password troppo corta", "Usa almeno 4 caratteri.");
+        return;
+      }
+      let cred;
+      try {
+        cred = await makeCredential(p);
+      } catch (e) {
+        cryptoUnavailableModal();
+        return;
+      }
+      const newDrv = { id: "drv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), name: name, username: u, cred: cred, active: true };
+      const ok = mutate(function (st) {
+        if (st.drivers.some(function (d) { return d.username.toLowerCase() === u; })) return false;
+        st.drivers.push(newDrv);
+      });
+      if (!ok) {
+        openBlockModal("Nome utente già usato", "Scegli un altro nome utente.");
+        return;
+      }
+      enterDriverSession(newDrv);
+    }
+
+    function enterDriverSession(drv) {
+      currentUser = { role: "driver", driverId: drv.id, name: drv.name, vanId: null, route: null };
+      goToDriverStart();
+    }
+
+    // Porta il corriere alla schermata giusta in base a ciò che ha già scelto
+    function goToDriverStart() {
+      const sess = getMyActiveSession();
+      const asg = appState.assignments.find(function (a) { return a.driverId === currentUser.driverId; });
+      currentUser.vanId = sess ? sess.vanId : (asg ? asg.vanId : null);
+      currentUser.route = sess ? sess.route : (asg ? asg.route : null);
+      if (currentUser.vanId && currentUser.route) openDriverApp();
+      else if (currentUser.vanId) { renderRouteScreen(); showOnlyView("viewSelectRoute"); }
+      else goToSelectVan();
+    }
+
+    async function handleAdminLogin() {
+      if (isAuthLocked()) return;
+      const pin = document.getElementById("adminPinInput").value.trim();
+      try {
+        if (!appState.adminAuth) {
+          const conf = document.getElementById("adminPinConfirm").value.trim();
+          if (pin.length < 6) {
+            openBlockModal("PIN troppo corto", "Il PIN deve avere almeno 6 caratteri.");
+            return;
+          }
+          if (pin !== conf) {
+            openBlockModal("PIN diversi", "Il PIN e la conferma non coincidono.");
+            return;
+          }
+          const cred = await makeCredential(pin);
+          const ok = mutate(function (st) {
+            if (st.adminAuth) return false;
+            st.adminAuth = cred;
+          });
+          if (!ok) {
+            renderAdminAuthUi();
+            openBlockModal("PIN già creato", "Qualcuno ha già impostato il PIN. Inseriscilo per accedere.");
+            return;
+          }
+        } else {
+          const valid = await verifyCredential(pin, appState.adminAuth);
+          if (!valid) {
+            registerAuthFail();
+            openBlockModal("PIN Errato", "Il PIN del Gestionale Capo non è corretto.");
+            return;
+          }
+        }
+      } catch (e) {
+        cryptoUnavailableModal();
+        return;
+      }
+      authFails = 0;
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminPinConfirm").value = "";
+      currentUser = { role: "admin", name: "Capo / Coordinatore" };
+      openAdminPanel();
+    }
+
+    function switchToAdminFromDriver() {
+      if (!appState.adminAuth) {
+        openBlockModal("PIN non ancora creato", "Esci e crea il PIN dalla scheda <strong>Gestionale Capo</strong>.");
+        return;
+      }
+      const backdrop = document.getElementById("modalBackdrop");
+      const box = document.getElementById("modalBox");
+      box.className = "modal-box";
+      document.getElementById("modalTitle").textContent = "PIN Gestionale Capo";
+      document.getElementById("modalBody").innerHTML =
+        '<p style="margin:0 0 10px 0;color:#cbd5e1;font-size:0.9rem;">Inserisci il PIN per aprire la Control Room.</p>' +
+        '<input type="password" id="switchAdminPinInput" placeholder="PIN" />';
+      document.getElementById("modalActions").innerHTML =
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">Annulla</button>' +
+        '<button type="button" class="btn btn-warning btn-sm" onclick="confirmSwitchToAdmin()">Conferma</button>';
+      backdrop.classList.remove("hidden");
+    }
+
+    async function confirmSwitchToAdmin() {
+      if (Date.now() < authLockUntil) { closeModal(); isAuthLocked(); return; }
+      const input = document.getElementById("switchAdminPinInput");
+      const pin = input ? input.value.trim() : "";
+      let valid = false;
+      try {
+        valid = await verifyCredential(pin, appState.adminAuth);
+      } catch (e) {
+        closeModal();
+        cryptoUnavailableModal();
+        return;
+      }
+      closeModal();
+      if (!valid) {
+        registerAuthFail();
+        openBlockModal("PIN Errato", "Il PIN inserito non è corretto.");
+        return;
+      }
+      authFails = 0;
+      currentUser = { role: "admin", name: "Capo / Coordinatore" };
+      openAdminPanel();
+    }
+
+    function logoutUser() {
+      if (currentUser && currentUser.role === "driver") {
+        const id = currentUser.driverId;
+        const idle = appState.assignments.some(function (a) { return a.driverId === id; }) &&
+                     !appState.activeSessions.some(function (x) { return x.driverId === id; });
+        if (idle) {
+          mutate(function (st) {
+            st.assignments = st.assignments.filter(function (a) { return a.driverId !== id; });
+          });
+        }
+      }
+      currentUser = null;
+      clearSession();
+      ["loginUser", "loginPass", "regName", "regUser", "regPass", "adminPinInput", "adminPinConfirm"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      showOnlyView("viewAuth");
+    }
+
+    // ==========================================
+    // SCELTA FURGONE / GIRO
+    // ==========================================
+    function goToSelectVan() {
+      document.getElementById("welcomeDriverTitle").textContent = "Ciao " + currentUser.name + "!";
+      const grid = document.getElementById("vanSelectionGrid");
+      grid.innerHTML = appState.vans.map(function (v) {
+        const st = getVanStyle(v.id);
+        const holder = vanTakenBy(appState, v.id, currentUser.driverId);
+        if (holder) {
+          return (
+            '<button type="button" class="van-card-btn" disabled style="background:' + st.bg + ';color:' + st.text + ';opacity:0.3;filter:grayscale(0.8);cursor:not-allowed;">' +
+            '<span>' + escapeHtml(v.id) + '</span>' +
+            '<small style="display:block;font-size:0.68rem;font-weight:700;margin-top:2px;">🔒 In uso: ' + escapeHtml(holder) + '</small>' +
+            '</button>'
+          );
+        }
+        return (
+          '<button type="button" class="van-card-btn" style="background:' + st.bg + ';color:' + st.text + ';" onclick="selectVan(\'' + escapeJsStr(v.id) + '\')">' +
+          '<span>' + escapeHtml(v.id) + '</span>' +
+          '</button>'
+        );
+      }).join("");
+      showOnlyView("viewSelectVan");
+    }
+
+    function selectVan(vanId) {
+      const me = { id: currentUser.driverId, name: currentUser.name };
+      const holder = vanTakenBy(appState, vanId, me.id);
+      if (holder) {
+        openBlockModal("Furgone già in uso", "Il furgone <strong>" + escapeHtml(vanId) + "</strong> è già stato scelto da <strong>" + escapeHtml(holder) + "</strong>. Scegline un altro.");
+        goToSelectVan();
+        return;
+      }
+      const ok = mutate(function (st) {
+        if (vanTakenBy(st, vanId, me.id)) return false;
+        st.assignments = st.assignments.filter(function (a) { return a.driverId !== me.id; });
+        st.assignments.push({ driverId: me.id, driverName: me.name, vanId: vanId, route: null });
+      });
+      if (!ok) {
+        openBlockModal("Furgone appena preso", "Un altro corriere ha scelto questo furgone un attimo prima di te. Scegline un altro.");
+        goToSelectVan();
+        return;
+      }
+      currentUser.vanId = vanId;
+      currentUser.route = null;
+      renderRouteScreen();
+      showOnlyView("viewSelectRoute");
+    }
+
+    function renderRouteScreen() {
+      document.getElementById("chosenVanBadge").innerHTML = renderVanBadgeHtml(currentUser.vanId);
+      const grid = document.getElementById("routeSelectionGrid");
+      grid.innerHTML = appState.routes.map(function (r) {
+        const holder = routeTakenBy(appState, r, currentUser.driverId);
+        if (holder) {
+          return (
+            '<button type="button" class="route-btn" disabled style="opacity:0.3;filter:grayscale(0.8);cursor:not-allowed;">' +
+            escapeHtml(r) +
+            '<br><small style="font-size:0.7rem;">🔒 In uso: ' + escapeHtml(holder) + '</small>' +
+            '</button>'
+          );
+        }
+        return '<button type="button" class="route-btn" onclick="selectRoute(\'' + escapeJsStr(r) + '\')">' + escapeHtml(r) + '</button>';
+      }).join("");
+    }
+
+    function selectRoute(routeName) {
+      const me = { id: currentUser.driverId, vanId: currentUser.vanId };
+      const holder = routeTakenBy(appState, routeName, me.id);
+      if (holder) {
+        openBlockModal("Giro già in uso", "<strong>" + escapeHtml(routeName) + "</strong> è già stato scelto da <strong>" + escapeHtml(holder) + "</strong>. Scegli un altro giro.");
+        renderRouteScreen();
+        return;
+      }
+      const ok = mutate(function (st) {
+        const a = st.assignments.find(function (x) { return x.driverId === me.id && x.vanId === me.vanId; });
+        if (!a) return false;
+        if (routeTakenBy(st, routeName, me.id)) return false;
+        a.route = routeName;
+      });
+      if (!ok) {
+        const stillMine = appState.assignments.some(function (x) { return x.driverId === me.id && x.vanId === me.vanId; });
+        openBlockModal("Scelta non riuscita", stillMine
+          ? "Un altro corriere ha scelto questo giro un attimo prima di te. Scegline un altro."
+          : "Il furgone non risulta più assegnato a te. Riscegli il furgone.");
+        if (stillMine) renderRouteScreen(); else goToSelectVan();
+        return;
+      }
+      currentUser.route = routeName;
+      openDriverApp();
+    }
+
+    function tryChangeVanOrRoute() {
+      if (getMyActiveSession()) {
+        openBlockModal(
+          "Carico già avviato!",
+          "Hai già iniziato i passaggi con questo mezzo. Completa prima <strong>4. Parto adesso</strong> oppure annulla l'ultimo passaggio."
+        );
+        return;
+      }
+      goToSelectVan();
+    }
+
+    function getMyActiveSession() {
+      if (!currentUser || currentUser.role !== "driver") return null;
+      return appState.activeSessions.find(function (s) { return s.driverId === currentUser.driverId; }) || null;
+    }
+
+    function getBayOccupiedCount() {
+      return bayCount(appState);
+    }
+
+    // ==========================================
+    // APP CORRIERE
+    // ==========================================
+    function openDriverApp() {
+      showOnlyView("viewDriverApp");
+      renderDriverApp();
+    }
+
+    function renderDriverApp() {
+      if (!currentUser || currentUser.role !== "driver") return;
+      document.getElementById("activeDriverName").textContent = currentUser.name;
+      document.getElementById("activeVanRouteBadge").innerHTML = renderVanBadgeHtml(currentUser.vanId, currentUser.route);
+
+      const occupied = getBayOccupiedCount();
+      const cap = appState.capacity;
+      const isFull = occupied >= cap;
+
+      const banner = document.getElementById("bayStatusBanner");
+      banner.className = isFull ? "bay-banner bay-full" : "bay-banner bay-free";
+      document.getElementById("bayStatusHeadline").textContent = isFull
+        ? "BAIA PIENA — ATTENDI AL PUNTO DI CARICO"
+        : "BAIA DISPONIBILE — POSTO LIBERO";
+      document.getElementById("bayStatusSub").textContent = isFull
+        ? "Nessun altro furgone può salire finché non parte qualcuno"
+        : "Puoi segnare l'arrivo e poi salire a caricare";
+      document.getElementById("bayStatusCounter").textContent = occupied + " / " + cap;
+
+      const sess = getMyActiveSession();
+      const step = sess ? sess.step : "NONE";
+      updateStepButtonsUI(step, sess, isFull);
+      document.getElementById("undoBox").classList.toggle("hidden", !sess);
+
+      renderLiveBayList();
+      renderHistoryList("historyLogList");
+    }
+
+    function updateStepButtonsUI(step, sess, isFull) {
+      const bArr = document.getElementById("btnStepArrived");
+      const bUp = document.getElementById("btnStepUp");
+      const bWait = document.getElementById("btnStepWait");
+      const bReady = document.getElementById("btnStepReady");
+      const bDep = document.getElementById("btnStepDepart");
+
+      [bArr, bUp, bWait, bReady, bDep].forEach(function (b) { b.className = "step-btn state-locked"; });
+      document.getElementById("tagStepArrived").textContent = "Bloccato";
+      document.getElementById("tagStepUp").textContent = "Bloccato";
+      document.getElementById("tagStepWait").textContent = "Bloccato";
+      document.getElementById("tagStepReady").textContent = "Bloccato";
+      document.getElementById("tagStepDepart").textContent = "Bloccato";
+
+      if (step === "NONE") {
+        bArr.className = "step-btn state-ready";
+        document.getElementById("tagStepArrived").textContent = "Tocca ora";
+      } else if (step === "ARRIVED") {
+        bArr.className = "step-btn state-done";
+        document.getElementById("tagStepArrived").textContent = "✓ " + formatShortClock(sess.timestamps.ARRIVED);
+        bUp.className = isFull ? "step-btn state-locked" : "step-btn state-ready";
+        document.getElementById("tagStepUp").textContent = isFull ? "Baia Piena" : "Tocca ora";
+      } else if (step === "UP") {
+        bArr.className = "step-btn state-done";
+        document.getElementById("tagStepArrived").textContent = "✓ " + formatShortClock(sess.timestamps.ARRIVED);
+        bUp.className = "step-btn state-done";
+        document.getElementById("tagStepUp").textContent = "✓ " + formatShortClock(sess.timestamps.UP);
+        bWait.className = "step-btn state-ready";
+        document.getElementById("tagStepWait").textContent = "Opzione A";
+        bReady.className = "step-btn state-ready";
+        document.getElementById("tagStepReady").textContent = "Opzione B";
+      } else if (step === "WAIT") {
+        bArr.className = "step-btn state-done";
+        document.getElementById("tagStepArrived").textContent = "✓ " + formatShortClock(sess.timestamps.ARRIVED);
+        bUp.className = "step-btn state-done";
+        document.getElementById("tagStepUp").textContent = "✓ " + formatShortClock(sess.timestamps.UP);
+        bWait.className = "step-btn state-waiting";
+        document.getElementById("tagStepWait").textContent = "In attesa (" + minutesAgo(sess.timestamps.WAIT) + ")";
+        bReady.className = "step-btn state-ready";
+        document.getElementById("tagStepReady").textContent = "Sblocca ora";
+      } else if (step === "LOADING") {
+        bArr.className = "step-btn state-done";
+        document.getElementById("tagStepArrived").textContent = "✓ " + formatShortClock(sess.timestamps.ARRIVED);
+        bUp.className = "step-btn state-done";
+        document.getElementById("tagStepUp").textContent = "✓ " + formatShortClock(sess.timestamps.UP);
+        if (sess.timestamps.WAIT) {
+          bWait.className = "step-btn state-done";
+          document.getElementById("tagStepWait").textContent = "✓ " + formatShortClock(sess.timestamps.WAIT);
+        }
+        bReady.className = "step-btn state-done";
+        document.getElementById("tagStepReady").textContent = "✓ " + formatShortClock(sess.timestamps.LOADING);
+        bDep.className = "step-btn state-ready";
+        document.getElementById("tagStepDepart").textContent = "Tocca per uscire";
+      }
+    }
+
+    function handleDriverStep(targetStep) {
+      const sess = getMyActiveSession();
+      const currentStep = sess ? sess.step : "NONE";
+      const occupied = getBayOccupiedCount();
+      const isFull = occupied >= appState.capacity;
+
+      if (
+        (targetStep === "ARRIVED" && currentStep !== "NONE") ||
+        (targetStep === "UP" && ["UP", "WAIT", "LOADING"].indexOf(currentStep) !== -1) ||
+        (targetStep === "WAIT" && ["WAIT", "LOADING"].indexOf(currentStep) !== -1) ||
+        (targetStep === "LOADING" && currentStep === "LOADING")
+      ) {
+        openBlockModal("Passaggio già registrato", "Hai già confermato questo passaggio. Usa <strong>Annulla ultimo passaggio</strong> se hai sbagliato.");
+        return;
+      }
+
+      if (targetStep === "UP" && currentStep === "NONE") {
+        openBlockModal("Passaggio mancante!", "Devi prima cliccare <strong>1. Sono nel punto di carico</strong>.");
+        return;
+      }
+
+      if (targetStep === "UP" && currentStep === "ARRIVED" && isFull) {
+        openBlockModal("Baia già occupata!", "Ci sono già <strong>" + occupied + " furgoni su " + appState.capacity + "</strong> in baia. Attendi che si liberi un posto.");
+        return;
+      }
+
+      if ((targetStep === "WAIT" || targetStep === "LOADING") && (currentStep === "NONE" || currentStep === "ARRIVED")) {
+        openBlockModal("Non sei ancora salito in baia!", "Completa prima <strong>1. Sono nel punto di carico</strong> e <strong>2. Salgo a caricare</strong>.");
+        return;
+      }
+
+      if (targetStep === "DEPART" && currentStep !== "LOADING") {
+        openBlockModal("Non hai ancora caricato!", "Non hai ancora caricato, quindi non puoi partire. Conferma prima <strong>3B. Le spese sono pronte, carico ora</strong>.");
+        return;
+      }
+
+      const now = Date.now();
+      const timeStr = formatClock(new Date(now));
+      const me = { driverId: currentUser.driverId, name: currentUser.name, vanId: currentUser.vanId, route: currentUser.route };
+
+      const ok = mutate(function (st) {
+        const s = st.activeSessions.find(function (x) { return x.driverId === me.driverId; });
+        const cur = s ? s.step : "NONE";
+
+        if (targetStep === "ARRIVED") {
+          if (cur !== "NONE") return false;
+          const mine = st.assignments.find(function (x) { return x.driverId === me.driverId && x.vanId === me.vanId && x.route === me.route; });
+          if (!mine) return false;
+          if (vanTakenBy(st, me.vanId, me.driverId) || routeTakenBy(st, me.route, me.driverId)) return false;
+          st.activeSessions.push({
+            driverId: me.driverId,
+            driverName: me.name,
+            vanId: me.vanId,
+            route: me.route,
+            step: "ARRIVED",
+            timestamps: { ARRIVED: now },
+            lastUpdate: now
+          });
+        } else if (targetStep === "UP") {
+          if (cur !== "ARRIVED" || bayCount(st) >= st.capacity) return false;
+          s.step = "UP";
+          s.timestamps.UP = now;
+          s.lastUpdate = now;
+        } else if (targetStep === "WAIT") {
+          if (cur !== "UP") return false;
+          s.step = "WAIT";
+          s.timestamps.WAIT = now;
+          s.lastUpdate = now;
+        } else if (targetStep === "LOADING") {
+          if (cur !== "UP" && cur !== "WAIT") return false;
+          s.step = "LOADING";
+          s.timestamps.LOADING = now;
+          s.lastUpdate = now;
+        } else if (targetStep === "DEPART") {
+          if (cur !== "LOADING") return false;
+          st.activeSessions = st.activeSessions.filter(function (x) { return x.driverId !== me.driverId; });
+          st.assignments = st.assignments.filter(function (x) { return x.driverId !== me.driverId; });
+        } else {
+          return false;
+        }
+        pushLog(st, me.name, me.vanId, me.route, STEP_LABELS[targetStep], now, timeStr);
+      });
+
+      if (!ok) {
+        const stillMine = appState.assignments.some(function (x) { return x.driverId === me.driverId && x.vanId === me.vanId && x.route === me.route; }) || !!getMyActiveSession();
+        if (!stillMine) {
+          openBlockModal("Furgone o giro non più tuoi", "Il furgone o il giro risultano ora assegnati ad altri o liberati dal Capo. Riscegli furgone e giro.");
+          goToDriverStart();
+        } else {
+          openBlockModal("Situazione cambiata", "Un altro utente ha appena modificato la baia (posto occupato). Controlla lo stato e riprova.");
+          renderDriverApp();
+        }
+        return;
+      }
+
+      if (targetStep === "DEPART") {
+        currentUser.vanId = null;
+        currentUser.route = null;
+        showToast("Partenza registrata: " + timeStr + ". Furgone e giro liberi per gli altri.");
+        goToSelectVan();
+        return;
+      }
+
+      renderDriverApp();
+      showToast("Orario salvato: " + timeStr);
+    }
+
+    function askUndoLastStep() {
+      const sess0 = getMyActiveSession();
+      if (!sess0) return;
+      const driverId = currentUser.driverId;
+      openConfirmModal(
+        "Annullare l'ultimo passaggio?",
+        'Vuoi annullare <strong>"' + escapeHtml(STEP_LABELS[sess0.step] || "") + '"</strong> e rimuovere l\'orario dalla cronologia?',
+        "Sì, annulla",
+        function () {
+          const ok = mutate(function (st) {
+            const s = st.activeSessions.find(function (x) { return x.driverId === driverId; });
+            if (!s) return false;
+            const ts = s.timestamps[s.step];
+            const label = STEP_LABELS[s.step];
+            const idx = st.logs.findIndex(function (l) {
+              return l.ts === ts && l.driverName === s.driverName && l.vanId === s.vanId && l.label === label;
+            });
+            if (idx !== -1) st.logs.splice(idx, 1);
+
+            if (s.step === "ARRIVED") {
+              st.activeSessions = st.activeSessions.filter(function (x) { return x.driverId !== driverId; });
+            } else if (s.step === "UP") {
+              delete s.timestamps.UP;
+              s.step = "ARRIVED";
+            } else if (s.step === "WAIT") {
+              delete s.timestamps.WAIT;
+              s.step = "UP";
+            } else if (s.step === "LOADING") {
+              delete s.timestamps.LOADING;
+              s.step = s.timestamps.WAIT ? "WAIT" : "UP";
+            }
+          });
+          renderDriverApp();
+          showToast(ok ? "Ultimo passaggio annullato" : "Niente da annullare");
+        }
+      );
+    }
+
+    function getStepBadgeInfo(step) {
+      if (step === "ARRIVED") return { text: "Al punto di carico", cls: "st-arrived" };
+      if (step === "UP") return { text: "Su in baia", cls: "st-up" };
+      if (step === "WAIT") return { text: "In baia — Spese NON pronte", cls: "st-wait" };
+      if (step === "LOADING") return { text: "In baia — Sta caricando", cls: "st-loading" };
+      return { text: step, cls: "st-arrived" };
+    }
+
+    function renderLiveBayList() {
+      const container = document.getElementById("liveBayList");
+      if (appState.activeSessions.length === 0) {
+        container.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Nessun mezzo attivo al momento.</div>';
+        return;
+      }
+
+      container.innerHTML = appState.activeSessions.map(function (s) {
+        const info = getStepBadgeInfo(s.step);
+        const times = [];
+        if (s.timestamps.ARRIVED) times.push("Arrivo: <strong>" + formatShortClock(s.timestamps.ARRIVED) + "</strong>");
+        if (s.timestamps.UP) times.push("Salito: <strong>" + formatShortClock(s.timestamps.UP) + "</strong> (" + minutesAgo(s.timestamps.UP) + ")");
+        if (s.timestamps.WAIT) times.push("Attesa spese: <strong>" + formatShortClock(s.timestamps.WAIT) + "</strong>");
+        if (s.timestamps.LOADING) times.push("Carico: <strong>" + formatShortClock(s.timestamps.LOADING) + "</strong>");
+
+        return (
+          '<div class="live-item">' +
+          '<div class="live-item-top">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          renderVanBadgeHtml(s.vanId, s.route) +
+          '<strong>' + escapeHtml(s.driverName) + '</strong>' +
+          '</div>' +
+          '<span class="live-status-pill ' + info.cls + '">' + escapeHtml(info.text) + '</span>' +
+          '</div>' +
+          '<div style="font-size:0.82rem;color:#cbd5e1;">' + times.join(" • ") + '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function renderHistoryList(targetElementId) {
+      const el = document.getElementById(targetElementId);
+      if (!el) return;
+      if (appState.logs.length === 0) {
+        el.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Nessun orario registrato.</div>';
+        return;
+      }
+      const limit = targetElementId === "adminHistoryList" ? appState.logs.length : 40;
+      el.innerHTML = appState.logs.slice(0, limit).map(function (l) {
+        return (
+          '<div class="log-item">' +
+          '<div>' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">' +
+          renderVanBadgeHtml(l.vanId, l.route) +
+          '<strong>' + escapeHtml(l.driverName) + '</strong>' +
+          '</div>' +
+          '<div style="color:#e2e8f0;">' + escapeHtml(l.label) + '</div>' +
+          '</div>' +
+          '<span class="log-time">' + escapeHtml(l.timeStr) + '</span>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function buildTextReport() {
+      const lines = ["📋 *REPORT BAIA CARICO LIVE*"];
+      appState.logs.slice().reverse().forEach(function (l) {
+        const vanTag = String(l.vanId).startsWith("Jolly") ? l.vanId : "#" + l.vanId;
+        lines.push("• [" + l.timeStr + "] " + vanTag + " (" + l.route + ") - " + l.driverName + ": " + l.label);
+      });
+      return lines.join("\n");
+    }
+
+    function copyReportWhatsApp() {
+      const txt = buildTextReport();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { showToast("Report copiato!"); }).catch(function () { showToast("Copia non riuscita: usa Esporta TXT"); });
+      } else {
+        showToast("Copia non disponibile: usa Esporta TXT");
+      }
+    }
+
+    function exportReportTxt() {
+      const txt = buildTextReport().replace(/\*/g, "");
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "report_baia.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // ==========================================
+    // GESTIONALE CAPO
+    // ==========================================
+    function openAdminPanel() {
+      showOnlyView("viewAdminPanel");
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      document.getElementById("adminCapacityVal").textContent = appState.capacity;
+
+      const activeBox = document.getElementById("adminActiveList");
+      if (appState.activeSessions.length === 0) {
+        activeBox.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Nessun mezzo attivo in questo momento.</div>';
+      } else {
+        activeBox.innerHTML = appState.activeSessions.map(function (s) {
+          const info = getStepBadgeInfo(s.step);
+          return (
+            '<div class="live-item">' +
+            '<div class="live-item-top">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            renderVanBadgeHtml(s.vanId, s.route) +
+            '<strong>' + escapeHtml(s.driverName) + '</strong>' +
+            '</div>' +
+            '<span class="live-status-pill ' + info.cls + '">' + escapeHtml(info.text) + '</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">' +
+            '<button type="button" class="pill-btn" onclick="adminStepSession(\'' + escapeJsStr(s.driverId) + '\', -1)">← Step Indietro</button>' +
+            '<button type="button" class="pill-btn" onclick="adminStepSession(\'' + escapeJsStr(s.driverId) + '\', 1)">Forza Avanti →</button>' +
+            '<button type="button" class="pill-btn danger" onclick="adminForceRelease(\'' + escapeJsStr(s.driverId) + '\')">Libera / Chiudi Giro</button>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      const claimsBox = document.getElementById("adminClaimsList");
+      const idleClaims = appState.assignments.filter(function (a) {
+        return !appState.activeSessions.some(function (x) { return x.driverId === a.driverId; });
+      });
+      if (idleClaims.length === 0) {
+        claimsBox.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Nessun furgone o giro prenotato.</div>';
+      } else {
+        claimsBox.innerHTML = idleClaims.map(function (a) {
+          return (
+            '<div class="live-item">' +
+            '<div class="live-item-top">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            renderVanBadgeHtml(a.vanId, a.route) +
+            '<strong>' + escapeHtml(a.driverName) + '</strong>' +
+            '</div>' +
+            '<button type="button" class="pill-btn danger" onclick="adminReleaseClaim(\'' + escapeJsStr(a.driverId) + '\')">Libera</button>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      document.getElementById("adminVanList").innerHTML = appState.vans.map(function (v) {
+        const st = getVanStyle(v.id);
+        const label = v.isJolly ? escapeHtml(v.id) : "#" + escapeHtml(v.id);
+        return (
+          '<span class="manage-chip" style="background:' + st.bg + ';color:' + st.text + ';">' +
+          label +
+          '<button type="button" onclick="adminRemoveVan(\'' + escapeJsStr(v.id) + '\')">✕</button>' +
+          '</span>'
+        );
+      }).join("");
+
+      document.getElementById("adminRouteList").innerHTML = appState.routes.map(function (r) {
+        return (
+          '<span class="manage-chip" style="background:var(--surface-2);color:var(--text);">' +
+          escapeHtml(r) +
+          '<button type="button" onclick="adminRemoveRoute(\'' + escapeJsStr(r) + '\')">✕</button>' +
+          '</span>'
+        );
+      }).join("");
+
+      const drvBox = document.getElementById("adminDriversList");
+      if (appState.drivers.length === 0) {
+        drvBox.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Nessun corriere registrato al momento.</div>';
+      } else {
+        drvBox.innerHTML = appState.drivers.map(function (d) {
+          return (
+            '<div class="live-item">' +
+            '<div class="live-item-top">' +
+            '<div>' +
+            '<strong>' + escapeHtml(d.name) + '</strong> ' +
+            '<span style="color:var(--muted);font-size:0.84rem;">(@' + escapeHtml(d.username) + ')</span>' +
+            '</div>' +
+            '<span class="live-status-pill ' + (d.active ? "st-up" : "st-wait") + '">' + (d.active ? "Attivo" : "Sospeso") + '</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">' +
+            '<button type="button" class="pill-btn" onclick="adminEditDriver(\'' + escapeJsStr(d.id) + '\')">Modifica / Reset Password</button>' +
+            '<button type="button" class="pill-btn ' + (d.active ? "danger" : "") + '" onclick="adminToggleDriver(\'' + escapeJsStr(d.id) + '\')">' +
+            (d.active ? "Sospendi Accesso" : "Riattiva Accesso") +
+            '</button>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      renderHistoryList("adminHistoryList");
+    }
+
+    function changeCapacity(delta) {
+      mutate(function (st) {
+        st.capacity = Math.max(1, Math.min(10, st.capacity + delta));
+      });
+      renderAdminPanel();
+      showToast("Capienza baia: " + appState.capacity);
+    }
+
+    function adminForceRelease(driverId) {
+      const now = Date.now();
+      const timeStr = formatClock(new Date(now));
+      const ok = mutate(function (st) {
+        const s = st.activeSessions.find(function (x) { return x.driverId === driverId; });
+        if (!s) return false;
+        pushLog(st, s.driverName, s.vanId, s.route, "4. Sbloccato / Partenza forzata dal Capo", now, timeStr);
+        st.activeSessions = st.activeSessions.filter(function (x) { return x.driverId !== driverId; });
+        st.assignments = st.assignments.filter(function (x) { return x.driverId !== driverId; });
+      });
+      renderAdminPanel();
+      if (ok) showToast("Mezzo liberato");
+    }
+
+    function adminReleaseClaim(driverId) {
+      mutate(function (st) {
+        if (st.activeSessions.some(function (x) { return x.driverId === driverId; })) return false;
+        st.assignments = st.assignments.filter(function (x) { return x.driverId !== driverId; });
+      });
+      renderAdminPanel();
+      showToast("Furgone e giro liberati");
+    }
+
+    function adminClearAllBay() {
+      openConfirmModal(
+        "Liberare tutta la baia?",
+        "Tutti i mezzi attualmente in coda o in banchina verranno chiusi.",
+        "Sì, libera tutto",
+        function () {
+          const now = Date.now();
+          const timeStr = formatClock(new Date(now));
+          mutate(function (st) {
+            st.activeSessions.forEach(function (s) {
+              pushLog(st, s.driverName, s.vanId, s.route, "4. Reset baia dal Gestionale Capo", now, timeStr);
+            });
+            st.activeSessions = [];
+            st.assignments = [];
+          });
+          renderAdminPanel();
+          showToast("Baia liberata");
+        }
+      );
+    }
+
+    function adminStepSession(driverId, dir) {
+      const order = ["ARRIVED", "UP", "WAIT", "LOADING"];
+      const now = Date.now();
+      const timeStr = formatClock(new Date(now));
+      const ok = mutate(function (st) {
+        const s = st.activeSessions.find(function (x) { return x.driverId === driverId; });
+        if (!s) return false;
+        const idx = order.indexOf(s.step);
+        if (dir === 1) {
+          if (s.step === "LOADING") {
+            pushLog(st, s.driverName, s.vanId, s.route, "4. Sbloccato / Partenza forzata dal Capo", now, timeStr);
+            st.activeSessions = st.activeSessions.filter(function (x) { return x.driverId !== driverId; });
+            st.assignments = st.assignments.filter(function (x) { return x.driverId !== driverId; });
+            return;
+          }
+          const next = order[Math.min(order.length - 1, idx + 1)];
+          s.step = next;
+          s.timestamps[next] = now;
+          pushLog(st, s.driverName, s.vanId, s.route, "Avanzato dal Capo → " + next, now, timeStr);
+        } else {
+          if (idx <= 0) {
+            st.activeSessions = st.activeSessions.filter(function (x) { return x.driverId !== driverId; });
+          } else {
+            delete s.timestamps[s.step];
+            let prev = order[idx - 1];
+            if (prev === "WAIT" && !s.timestamps.WAIT) prev = "UP";
+            s.step = prev;
+          }
+          pushLog(st, s.driverName, s.vanId, s.route, "Riportato indietro di 1 step dal Capo", now, timeStr);
+        }
+      });
+      renderAdminPanel();
+      if (ok) showToast("Stato aggiornato");
+    }
+
+    function adminAddVan() {
+      const input = document.getElementById("newVanInput");
+      const raw = input.value.trim().replace(/\D/g, "");
+      if (!raw) {
+        openBlockModal("Inserisci solo numeri", "Scrivi il numero della targa (es. 715) senza lettere.");
+        return;
+      }
+      const ok = mutate(function (st) {
+        if (st.vans.some(function (v) { return v.id === raw; })) return false;
+        const usedIndices = st.vans.map(function (v) { return v.colorIndex % DISTINCT_PALETTE.length; });
+        let chosenIdx = st.vans.length % DISTINCT_PALETTE.length;
+        for (let i = 0; i < DISTINCT_PALETTE.length; i++) {
+          if (usedIndices.indexOf(i) === -1) { chosenIdx = i; break; }
+        }
+        st.vans.push({ id: raw, isJolly: false, colorIndex: chosenIdx });
+      });
+      if (!ok) {
+        openBlockModal("Furgone già presente", "Il furgone #" + escapeHtml(raw) + " esiste già.");
+        return;
+      }
+      input.value = "";
+      renderAdminPanel();
+      showToast("Furgone #" + raw + " aggiunto");
+    }
+
+    function adminRemoveVan(vanId) {
+      if (appState.vans.length <= 1) {
+        openBlockModal("Azione non consentita", "Deve rimanere almeno un furgone.");
+        return;
+      }
+      if (appState.activeSessions.some(function (s) { return s.vanId === vanId; }) || appState.assignments.some(function (a) { return a.vanId === vanId; })) {
+        openBlockModal("Furgone in uso", "Il furgone è attualmente in baia. Libera prima il mezzo.");
+        return;
+      }
+      mutate(function (st) {
+        if (st.vans.length <= 1) return false;
+        st.vans = st.vans.filter(function (v) { return v.id !== vanId; });
+      });
+      renderAdminPanel();
+      showToast("Furgone rimosso");
+    }
+
+    function adminAddRoute() {
+      const input = document.getElementById("newRouteInput");
+      const val = input.value.trim();
+      if (!val) return;
+      const ok = mutate(function (st) {
+        if (st.routes.indexOf(val) !== -1) return false;
+        st.routes.push(val);
+      });
+      if (!ok) {
+        openBlockModal("Giro già esistente", '"' + escapeHtml(val) + '" è già presente.');
+        return;
+      }
+      input.value = "";
+      renderAdminPanel();
+      showToast(val + " aggiunto");
+    }
+
+    function adminRemoveRoute(routeName) {
+      if (appState.routes.length <= 1) {
+        openBlockModal("Azione non consentita", "Deve rimanere almeno un giro.");
+        return;
+      }
+      if (appState.activeSessions.some(function (s) { return s.route === routeName; }) || appState.assignments.some(function (a) { return a.route === routeName; })) {
+        openBlockModal("Giro in uso", "Questo giro è attualmente in uso da un mezzo in baia.");
+        return;
+      }
+      mutate(function (st) {
+        if (st.routes.length <= 1) return false;
+        st.routes = st.routes.filter(function (r) { return r !== routeName; });
+      });
+      renderAdminPanel();
+      showToast("Giro rimosso");
+    }
+
+    function adminToggleDriver(driverId) {
+      let nowActive = null;
+      mutate(function (st) {
+        const d = st.drivers.find(function (x) { return x.id === driverId; });
+        if (!d) return false;
+        d.active = !d.active;
+        nowActive = d.active;
+      });
+      renderAdminPanel();
+      if (nowActive !== null) showToast(nowActive ? "Accesso riattivato" : "Accesso sospeso");
+    }
+
+    function adminEditDriver(driverId) {
+      const d = appState.drivers.find(function (x) { return x.id === driverId; });
+      if (!d) return;
+      const backdrop = document.getElementById("modalBackdrop");
+      const box = document.getElementById("modalBox");
+      box.className = "modal-box";
+      document.getElementById("modalTitle").textContent = "Modifica Corriere";
+      document.getElementById("modalBody").innerHTML =
+        '<div class="field"><label>Nome</label><input type="text" id="editDrvName" value="' + escapeHtml(d.name) + '" /></div>' +
+        '<div class="field"><label>Username</label><input type="text" id="editDrvUser" value="' + escapeHtml(d.username) + '" /></div>' +
+        '<div class="field"><label>Nuova password (lascia vuoto per non cambiarla)</label><input type="password" id="editDrvPass" placeholder="Nuova password" autocomplete="new-password" /></div>';
+      document.getElementById("modalActions").innerHTML =
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">Annulla</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="saveEditedDriver(\'' + escapeJsStr(d.id) + '\')">Salva</button>';
+      backdrop.classList.remove("hidden");
+    }
+
+    async function saveEditedDriver(driverId) {
+      const n = document.getElementById("editDrvName").value.trim();
+      const u = document.getElementById("editDrvUser").value.trim().toLowerCase();
+      const p = document.getElementById("editDrvPass").value.trim();
+      if (!n || !u) {
+        closeModal();
+        openBlockModal("Compila tutti i campi", "Nome e username non possono essere vuoti.");
+        return;
+      }
+      if (p && p.length < 4) {
+        closeModal();
+        openBlockModal("Password troppo corta", "Usa almeno 4 caratteri.");
+        return;
+      }
+      let cred = null;
+      if (p) {
+        try { cred = await makeCredential(p); } catch (e) { closeModal(); cryptoUnavailableModal(); return; }
+      }
+      let dup = false;
+      const ok = mutate(function (st) {
+        const d = st.drivers.find(function (x) { return x.id === driverId; });
+        if (!d) return false;
+        if (st.drivers.some(function (x) { return x.id !== d.id && x.username.toLowerCase() === u; })) { dup = true; return false; }
+        d.name = n;
+        d.username = u;
+        if (cred) { d.cred = cred; delete d.password; }
+      });
+      closeModal();
+      if (!ok) {
+        openBlockModal(dup ? "Nome utente già usato" : "Corriere non trovato", dup ? "Esiste già un altro corriere con questo nome utente." : "Il profilo non esiste più.");
+        return;
+      }
+      renderAdminPanel();
+      showToast("Dati corriere aggiornati");
+    }
+
+    function openChangePinModal() {
+      const backdrop = document.getElementById("modalBackdrop");
+      const box = document.getElementById("modalBox");
+      box.className = "modal-box";
+      document.getElementById("modalTitle").textContent = "Cambia PIN Gestionale";
+      document.getElementById("modalBody").innerHTML =
+        '<div class="field"><label>Nuovo PIN (min. 6 caratteri)</label><input type="password" id="newPinA" autocomplete="new-password" /></div>' +
+        '<div class="field"><label>Conferma nuovo PIN</label><input type="password" id="newPinB" autocomplete="new-password" /></div>';
+      document.getElementById("modalActions").innerHTML =
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">Annulla</button>' +
+        '<button type="button" class="btn btn-warning btn-sm" onclick="saveNewAdminPin()">Salva PIN</button>';
+      backdrop.classList.remove("hidden");
+    }
+
+    async function saveNewAdminPin() {
+      const a = document.getElementById("newPinA").value.trim();
+      const b = document.getElementById("newPinB").value.trim();
+      closeModal();
+      if (a.length < 6) { openBlockModal("PIN troppo corto", "Il PIN deve avere almeno 6 caratteri."); return; }
+      if (a !== b) { openBlockModal("PIN diversi", "Il PIN e la conferma non coincidono."); return; }
+      let cred;
+      try { cred = await makeCredential(a); } catch (e) { cryptoUnavailableModal(); return; }
+      mutate(function (st) { st.adminAuth = cred; });
+      showToast("PIN aggiornato");
+    }
+
+    function adminClearLogs() {
+      openConfirmModal(
+        "Svuotare il registro?",
+        "Tutte le timbrature salvate verranno cancellate.",
+        "Sì, svuota",
+        function () {
+          mutate(function (st) { st.logs = []; });
+          renderAdminPanel();
+          showToast("Registro svuotato");
+        }
+      );
+    }
+
+    restoreSession();
+    initSupabaseRealtime();
+
+    // aggiorna i "x min fa" e rinfresca la vista corriere
+    setInterval(function () {
+      if (!currentUser) return;
+      if (currentUser.role === "driver" && !document.getElementById("viewDriverApp").classList.contains("hidden")) {
+        renderDriverApp();
+      }
+    }, 30000);
+    </script>
+</body>
+</html>
