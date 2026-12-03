@@ -4,10 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="theme-color" content="#0f172a" />
   <title>BaiaCarico Live</title>
-  <link rel="icon" href="data:," />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="BaiaCarico" />
+  <meta name="application-name" content="BaiaCarico" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <style>
     :root {
       --bg: #0f172a;
@@ -471,6 +476,67 @@
       margin-bottom: 18px;
     }
 
+    input[type="date"] {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      color-scheme: dark;
+      outline: none;
+    }
+
+    .go-banner {
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px solid var(--success);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: goPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes goPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .stat-box .l { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-box .v { display: block; font-size: 0.98rem; font-weight: 900; margin-top: 3px; overflow-wrap: anywhere; }
+
+    .stat-title { font-size: 0.78rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 4px; }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
     .chip-list {
       display: flex;
       flex-wrap: wrap;
@@ -649,6 +715,14 @@
         </div>
       </div>
 
+      <div id="canGoUpBanner" class="go-banner hidden">
+        <div>
+          <div style="font-weight:900;font-size:1.05rem;">✅ PUOI SALIRE!</div>
+          <div style="font-size:0.84rem;color:#d1fae5;margin-top:2px;">Si è liberato un posto in baia</div>
+        </div>
+        <button type="button" class="btn btn-success btn-sm" onclick="handleDriverStep('UP')">Salgo a caricare</button>
+      </div>
+
       <div id="bayStatusBanner" class="bay-banner bay-free">
         <div>
           <div style="font-weight:900;font-size:1rem;" id="bayStatusHeadline">BAIA LIBERA — PUOI SALIRE</div>
@@ -730,6 +804,16 @@
 
     <!-- GESTIONALE CAPO -->
     <section id="viewAdminPanel" class="hidden">
+      <div id="reportReminder" class="card hidden" style="border-color:rgba(245,158,11,0.75);background:rgba(245,158,11,0.12);">
+        <h3 style="margin:0 0 4px 0;">🕙 È ora di estrarre il report</h3>
+        <p class="sub" style="margin-bottom:12px;">Sono passate le 22: estrai il report di oggi (<strong id="reportReminderDay"></strong>).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-warning btn-sm" onclick="copyReportWhatsApp('today')">Copia WhatsApp</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportReportTxt('today')">Esporta TXT</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="snoozeReportReminder()">Più tardi</button>
+        </div>
+      </div>
+
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div>
@@ -797,10 +881,21 @@
       </div>
 
       <div class="card">
+        <h3>Statistiche Attese Spese</h3>
+        <p class="sub">Quanto tempo i corrieri aspettano che le spese siano pronte. Scegli la giornata: vale anche per il registro qui sotto.</p>
+        <div class="field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <input type="date" id="adminDayFilter" onchange="renderAdminDayViews()" />
+          <button type="button" class="pill-btn" onclick="setAdminDayToday()">Oggi</button>
+        </div>
+        <div id="adminWaitStats"></div>
+      </div>
+
+      <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <h3 style="margin:0;">Registro Completo Giornata</h3>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="pill-btn" onclick="copyReportWhatsApp()">Copia WhatsApp</button>
+          <h3 style="margin:0;" id="adminRegTitle">Registro Completo Giornata</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="pill-btn" onclick="copyReportWhatsApp('admin')">Copia WhatsApp</button>
+            <button type="button" class="pill-btn" onclick="exportReportTxt('admin')">Esporta TXT</button>
             <button type="button" class="pill-btn danger" onclick="adminClearLogs()">Svuota Registro</button>
           </div>
         </div>
@@ -1852,7 +1947,10 @@
     // ==========================================
     // APP CORRIERE
     // ==========================================
+    let prevBayFull = null;
+
     function openDriverApp() {
+      prevBayFull = null;
       showOnlyView("viewDriverApp");
       renderDriverApp();
     }
@@ -1879,6 +1977,15 @@
       const sess = getMyActiveSession();
       const step = sess ? sess.step : "NONE";
       updateStepButtonsUI(step, sess, isFull);
+
+      // Banner + vibrazione quando si libera un posto per chi è fermo al punto di carico
+      const waitingToGoUp = step === "ARRIVED";
+      document.getElementById("canGoUpBanner").classList.toggle("hidden", !(waitingToGoUp && !isFull));
+      if (waitingToGoUp && prevBayFull === true && !isFull) {
+        try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 600]); } catch (e) {}
+        showToast("Puoi salire! Posto libero in baia");
+      }
+      prevBayFull = isFull;
       document.getElementById("undoBox").classList.toggle("hidden", !sess);
 
       renderLiveBayList();
@@ -2162,12 +2269,15 @@
     function renderHistoryList(targetElementId) {
       const el = document.getElementById(targetElementId);
       if (!el) return;
-      if (appState.logs.length === 0) {
-        el.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Nessun orario registrato.</div>';
+      const isAdminList = targetElementId === "adminHistoryList";
+      const dayKey = isAdminList ? getAdminDayKey() : todayKey();
+      const dayLogs = logsForDay(dayKey);
+      if (dayLogs.length === 0) {
+        el.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">' + (isAdminList ? "Nessun orario registrato il " + dayLabel(dayKey) + "." : "Nessun orario registrato oggi.") + '</div>';
         return;
       }
-      const limit = targetElementId === "adminHistoryList" ? appState.logs.length : 40;
-      el.innerHTML = appState.logs.slice(0, limit).map(function (l) {
+      const limit = isAdminList ? dayLogs.length : 40;
+      el.innerHTML = dayLogs.slice(0, limit).map(function (l) {
         return (
           '<div class="log-item">' +
           '<div>' +
@@ -2184,11 +2294,10 @@
       }).join("");
     }
 
-    function buildTextReport() {
-      const d = new Date();
-      const dateStr = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
-      const lines = ["📋 *REPORT BAIA CARICO LIVE* — " + dateStr];
-      appState.logs.slice().reverse().forEach(function (l) {
+    function buildTextReport(dayKey) {
+      const key = dayKey || todayKey();
+      const lines = ["📋 *REPORT BAIA CARICO LIVE* — " + dayLabel(key)];
+      logsForDay(key).slice().reverse().forEach(function (l) {
         const vanTag = String(l.vanId).startsWith("Jolly") ? l.vanId : "#" + l.vanId;
         // tolgo la numerazione dei passaggi (1., 2., 3A., 3B., 4.) dal testo del report
         const cleanLabel = String(l.label).replace(/^\s*\d+[A-Za-z]?\.\s*/, "");
@@ -2196,29 +2305,169 @@
         const waitTxt = w ? (w.running ? " ⏱ attesa in corso: " : " ⏱ tempo di attesa: ") + formatDuration(w.ms) : "";
         lines.push("• [" + l.timeStr + "] " + vanTag + " (*" + l.route + "*) - " + l.driverName + ": " + cleanLabel + waitTxt);
       });
+      if (lines.length === 1) lines.push("Nessun orario registrato.");
       return lines.join("\n");
     }
 
-    function copyReportWhatsApp() {
-      const txt = buildTextReport();
+    function reportKeyFor(scope) {
+      return scope === "admin" ? getAdminDayKey() : todayKey();
+    }
+
+    function afterReportExtracted(key) {
+      if (currentUser && currentUser.role === "admin" && key === todayKey()) markReportDone(key);
+    }
+
+    function copyReportWhatsApp(scope) {
+      const key = reportKeyFor(scope);
+      const txt = buildTextReport(key);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(function () { showToast("Report copiato!"); }).catch(function () { showToast("Copia non riuscita: usa Esporta TXT"); });
+        navigator.clipboard.writeText(txt).then(function () {
+          showToast("Report copiato!");
+          afterReportExtracted(key);
+        }).catch(function () { showToast("Copia non riuscita: usa Esporta TXT"); });
       } else {
         showToast("Copia non disponibile: usa Esporta TXT");
       }
     }
 
-    function exportReportTxt() {
-      const txt = buildTextReport().replace(/\*/g, "");
+    function exportReportTxt(scope) {
+      const key = reportKeyFor(scope);
+      const txt = buildTextReport(key).replace(/\*/g, "");
       const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "report_baia.txt";
+      a.download = "report_baia_" + key + ".txt";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      afterReportExtracted(key);
+    }
+
+    // ==========================================
+    // GIORNATE, PROMEMORIA REPORT E STATISTICHE ATTESE
+    // ==========================================
+    const REPORT_HOUR = 22;
+    let reportSnoozeUntil = 0;
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function dayKeyOf(ts) {
+      const d = new Date(ts);
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+    function todayKey() { return dayKeyOf(Date.now()); }
+    function dayLabel(key) {
+      const p = String(key).split("-");
+      return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(key);
+    }
+    function logsForDay(key) {
+      return appState.logs.filter(function (l) { return l.ts && dayKeyOf(l.ts) === key; });
+    }
+    function getAdminDayKey() {
+      const el = document.getElementById("adminDayFilter");
+      return (el && el.value) ? el.value : todayKey();
+    }
+    function setAdminDayToday() {
+      const el = document.getElementById("adminDayFilter");
+      if (el) el.value = todayKey();
+      renderAdminDayViews();
+    }
+    function renderAdminDayViews() {
+      const t = document.getElementById("adminRegTitle");
+      if (t) t.textContent = "Registro Completo — " + dayLabel(getAdminDayKey());
+      renderHistoryList("adminHistoryList");
+      renderWaitStats();
+    }
+
+    function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+    function markReportDone(key) {
+      lsSet("baiacarico_report_done_" + key, "1");
+      checkReportReminder();
+    }
+
+    function snoozeReportReminder() {
+      reportSnoozeUntil = Date.now() + 30 * 60 * 1000;
+      checkReportReminder();
+      showToast("Te lo ricordo tra 30 minuti");
+    }
+
+    function checkReportReminder() {
+      const box = document.getElementById("reportReminder");
+      if (!box) return;
+      const key = todayKey();
+      const due = !!currentUser && currentUser.role === "admin" &&
+                  new Date().getHours() >= REPORT_HOUR &&
+                  !lsGet("baiacarico_report_done_" + key);
+      if (!due || Date.now() < reportSnoozeUntil) {
+        box.classList.add("hidden");
+        return;
+      }
+      document.getElementById("reportReminderDay").textContent = dayLabel(key);
+      const wasHidden = box.classList.contains("hidden");
+      box.classList.remove("hidden");
+      if (wasHidden && !lsGet("baiacarico_report_notified_" + key)) {
+        lsSet("baiacarico_report_notified_" + key, "1");
+        try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+        showToast("Sono le 22: estrai il report di oggi");
+      }
+    }
+
+    function collectWaits(logs) {
+      const out = [];
+      logs.forEach(function (l) {
+        const w = getWaitInfo(l);
+        if (w && !w.running) out.push({ ms: w.ms, route: l.route, driver: l.driverName });
+      });
+      return out;
+    }
+
+    function groupWaits(waits, field) {
+      const map = {};
+      waits.forEach(function (w) {
+        const k = w[field] || "—";
+        if (!map[k]) map[k] = { key: k, n: 0, sum: 0, max: 0 };
+        map[k].n += 1;
+        map[k].sum += w.ms;
+        if (w.ms > map[k].max) map[k].max = w.ms;
+      });
+      return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.sum / b.n - a.sum / a.n; });
+    }
+
+    function statRowsHtml(groups) {
+      return groups.map(function (g) {
+        return '<div class="stat-row"><span><strong>' + escapeHtml(g.key) + '</strong></span>' +
+          '<span style="text-align:right;">' + g.n + (g.n === 1 ? " attesa" : " attese") + ' · media <strong>' + formatDuration(g.sum / g.n) + '</strong> · max ' + formatDuration(g.max) + '</span></div>';
+      }).join("");
+    }
+
+    function renderWaitStats() {
+      const box = document.getElementById("adminWaitStats");
+      if (!box) return;
+      const key = getAdminDayKey();
+      const dayLogs = logsForDay(key);
+      const waits = collectWaits(dayLogs);
+      const running = dayLogs.filter(function (l) { const w = getWaitInfo(l); return w && w.running; }).length;
+      const runningTxt = running ? '<div style="color:#fcd34d;font-size:0.85rem;margin-top:8px;">⏱ Attese ancora in corso: ' + running + ' (non incluse nei calcoli)</div>' : "";
+      if (!waits.length) {
+        box.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Nessuna attesa spese completata il ' + dayLabel(key) + '.</div>' + runningTxt;
+        return;
+      }
+      let sum = 0;
+      let longest = waits[0];
+      waits.forEach(function (w) { sum += w.ms; if (w.ms > longest.ms) longest = w; });
+      box.innerHTML =
+        '<div class="stat-grid">' +
+        '<div class="stat-box"><span class="l">Attese</span><span class="v">' + waits.length + '</span></div>' +
+        '<div class="stat-box"><span class="l">Media</span><span class="v">' + formatDuration(sum / waits.length) + '</span></div>' +
+        '<div class="stat-box"><span class="l">Più lunga</span><span class="v">' + formatDuration(longest.ms) + '</span></div>' +
+        '</div>' +
+        '<div style="font-size:0.84rem;color:#cbd5e1;">La più lunga: <strong>' + escapeHtml(longest.driver) + '</strong> (' + escapeHtml(longest.route) + ')</div>' +
+        '<div class="stat-title">Per giro</div>' + statRowsHtml(groupWaits(waits, "route")) +
+        '<div class="stat-title">Per corriere</div>' + statRowsHtml(groupWaits(waits, "driver")) +
+        runningTxt;
     }
 
     // ==========================================
@@ -2287,8 +2536,11 @@
     // GESTIONALE CAPO
     // ==========================================
     function openAdminPanel() {
+      const dayEl = document.getElementById("adminDayFilter");
+      if (dayEl && !dayEl.value) dayEl.value = todayKey();
       showOnlyView("viewAdminPanel");
       renderAdminPanel();
+      checkReportReminder();
     }
 
     function renderAdminPanel() {
@@ -2387,7 +2639,7 @@
         }).join("");
       }
 
-      renderHistoryList("adminHistoryList");
+      renderAdminDayViews();
     }
 
     function changeCapacity(delta) {
@@ -2688,6 +2940,9 @@
 
     restoreSession();
     initSupabaseRealtime();
+
+    // promemoria report delle 22 per il Capo (controllo ogni 30 secondi)
+    setInterval(checkReportReminder, 30000);
 
     // cronometro dell'attesa spese: scorre ogni secondo
     setInterval(function () {
