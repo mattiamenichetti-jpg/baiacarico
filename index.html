@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="theme-color" content="#0f172a" />
   <title>BaiaCarico Live</title>
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest?v=2" />
+  <link rel="icon" type="image/png" href="icon-v2-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon-v2.png" />
   <meta name="apple-mobile-web-app-title" content="BaiaCarico" />
   <meta name="application-name" content="BaiaCarico" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -63,7 +63,8 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
+      white-space: nowrap;
     }
 
     .brand-dot {
@@ -77,17 +78,18 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .pill-btn {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -303,6 +305,8 @@
     .bay-count {
       font-size: 1.5rem;
       font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .step-stack {
@@ -537,6 +541,23 @@
 
     .stat-row:last-child { border-bottom: none; }
 
+    details.fold { padding: 0; }
+    details.fold > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 18px;
+      font-weight: 800;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    details.fold > summary::-webkit-details-marker { display: none; }
+    details.fold > summary::after { content: "▾"; color: var(--muted); font-size: 1.1rem; transition: transform 0.2s; }
+    details.fold[open] > summary::after { transform: rotate(180deg); }
+    details.fold > .fold-body { padding: 0 18px 18px; }
+
     .chip-list {
       display: flex;
       flex-wrap: wrap;
@@ -605,7 +626,7 @@
       <div class="card">
         <div class="mode-switch">
           <button type="button" class="mode-tab active" id="tabModeDriver" onclick="switchAuthRole('driver')">Corriere</button>
-          <button type="button" class="mode-tab" id="tabModeAdmin" onclick="switchAuthRole('admin')">Gestionale Capo</button>
+          <button type="button" class="mode-tab" id="tabModeAdmin" onclick="switchAuthRole('admin')">Gestionale</button>
         </div>
 
         <div id="authDriverBox">
@@ -647,7 +668,7 @@
         </div>
 
         <div id="authAdminBox" class="hidden">
-          <h2>Accesso Gestionale Capo</h2>
+          <h2>Accesso Gestionale</h2>
           <p class="sub" id="adminAuthHint">Controllo banchina in tempo reale, sblocco mezzi, gestione furgoni, camion e accessi.</p>
           <div class="field">
             <label>PIN Gestionale</label>
@@ -802,7 +823,7 @@
       </div>
     </section>
 
-    <!-- GESTIONALE CAPO -->
+    <!-- GESTIONALE -->
     <section id="viewAdminPanel" class="hidden">
       <div id="reportReminder" class="card hidden" style="border-color:rgba(245,158,11,0.75);background:rgba(245,158,11,0.12);">
         <h3 style="margin:0 0 4px 0;">🕙 È ora di estrarre il report</h3>
@@ -849,38 +870,6 @@
       </div>
 
       <div class="card">
-        <h3>Gestione Furgoni</h3>
-        <p class="sub">Aggiungi furgoni (numeri e/o lettere) o rimuovi mezzi. Ogni nuovo furgone riceve un colore ad alto contrasto.</p>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="newVanInput" placeholder="Furgone (es. 715 o AB123)" />
-          <button type="button" class="btn btn-primary btn-sm" onclick="adminAddVan()">Aggiungi</button>
-        </div>
-        <div class="chip-list" id="adminVanList"></div>
-      </div>
-
-      <div class="card">
-        <h3>Gestione Camion / Giri</h3>
-        <p class="sub">Aggiungi o rimuovi le denominazioni dei giri (es. Camion 5, Camion 6, Extra).</p>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="newRouteInput" placeholder="Es. Camion 7" />
-          <button type="button" class="btn btn-primary btn-sm" onclick="adminAddRoute()">Aggiungi</button>
-        </div>
-        <div class="chip-list" id="adminRouteList"></div>
-      </div>
-
-      <div class="card">
-        <h3>Gestione Corrieri & Accessi</h3>
-        <p class="sub">Modifica nomi, credenziali o sospendi/riattiva l'accesso dei corrieri.</p>
-        <div id="adminDriversList"></div>
-      </div>
-
-      <div class="card">
-        <h3>Sicurezza</h3>
-        <p class="sub">Le password dei corrieri e il PIN sono salvati cifrati: nemmeno tu puoi leggerle, ma puoi reimpostarle.</p>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="openChangePinModal()">Cambia PIN Gestionale</button>
-      </div>
-
-      <div class="card">
         <h3>Statistiche Attese Spese</h3>
         <p class="sub">Quanto tempo i corrieri aspettano che le spese siano pronte. Scegli la giornata: vale anche per il registro qui sotto.</p>
         <div class="field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -889,6 +878,57 @@
         </div>
         <div id="adminWaitStats"></div>
       </div>
+
+      <div class="card">
+        <h3>Report Settimanale</h3>
+        <p class="sub">Da lunedì a sabato della settimana del giorno scelto qui sopra, diviso per giorno.</p>
+        <div id="adminWeekSummary"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn btn-warning btn-sm" onclick="copyWeeklyReport()">Copia WhatsApp settimanale</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportWeeklyReportTxt()">Esporta TXT</button>
+        </div>
+      </div>
+
+      <div style="margin:4px 4px 10px;font-size:0.78rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.04em;">Impostazioni (usate raramente)</div>
+      <details class="card fold">
+        <summary>Gestione Furgoni</summary>
+        <div class="fold-body">
+        <p class="sub">Aggiungi furgoni (numeri e/o lettere) o rimuovi mezzi. Ogni nuovo furgone riceve un colore ad alto contrasto.</p>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newVanInput" placeholder="Furgone (es. 715 o AB123)" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="adminAddVan()">Aggiungi</button>
+        </div>
+        <div class="chip-list" id="adminVanList"></div>
+        </div>
+      </details>
+
+      <details class="card fold">
+        <summary>Gestione Camion / Giri</summary>
+        <div class="fold-body">
+        <p class="sub">Aggiungi o rimuovi le denominazioni dei giri (es. Camion 5, Camion 6, Extra).</p>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newRouteInput" placeholder="Es. Camion 7" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="adminAddRoute()">Aggiungi</button>
+        </div>
+        <div class="chip-list" id="adminRouteList"></div>
+        </div>
+      </details>
+
+      <details class="card fold">
+        <summary>Gestione Corrieri & Accessi</summary>
+        <div class="fold-body">
+        <p class="sub">Modifica nomi, credenziali o sospendi/riattiva l'accesso dei corrieri.</p>
+        <div id="adminDriversList"></div>
+        </div>
+      </details>
+
+      <details class="card fold">
+        <summary>Sicurezza</summary>
+        <div class="fold-body">
+        <p class="sub">Le password dei corrieri e il PIN sono salvati cifrati: nemmeno tu puoi leggerle, ma puoi reimpostarle.</p>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openChangePinModal()">Cambia PIN Gestionale</button>
+        </div>
+      </details>
 
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -924,7 +964,7 @@
     const SUPABASE_TABLE = "baia_stato";
     const SUPABASE_ROW_ID = "main";
     const POLL_MS = 5000;      // controllo di sicurezza se il realtime si interrompe
-    const MAX_LOGS = 500;
+    const MAX_LOGS = 800;
     const CLIENT_ID = "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
     const DISTINCT_PALETTE = [
@@ -1460,12 +1500,12 @@
         const drv = appState.drivers.find(function (d) { return d.id === currentUser.driverId; });
         if (!drv) {
           logoutUser();
-          openBlockModal("Accesso rimosso", "Il tuo accesso è stato eliminato dal Gestionale Capo. Per rientrare devi registrarti di nuovo.");
+          openBlockModal("Accesso rimosso", "Il tuo accesso è stato eliminato dal Gestionale. Per rientrare devi registrarti di nuovo.");
           return;
         }
         if (!drv.active) {
           logoutUser();
-          openBlockModal("Accesso Sospeso", "Il tuo accesso corriere è stato sospeso dal Gestionale Capo.");
+          openBlockModal("Accesso Sospeso", "Il tuo accesso corriere è stato sospeso dal Gestionale.");
           return;
         }
         const isHidden = function (id) { return document.getElementById(id).classList.contains("hidden"); };
@@ -1594,7 +1634,6 @@
       } else {
         bar.innerHTML =
           syncTag +
-          '<button type="button" class="pill-btn admin" onclick="switchToAdminFromDriver()">Gestionale</button>' +
           '<button type="button" class="pill-btn danger" onclick="logoutUser()">Esci</button>';
       }
     }
@@ -1656,7 +1695,7 @@
         return;
       }
       if (!drv.active) {
-        openBlockModal("Accesso Sospeso", "Il tuo profilo è stato disabilitato dal Gestionale Capo.");
+        openBlockModal("Accesso Sospeso", "Il tuo profilo è stato disabilitato dal Gestionale.");
         return;
       }
       authFails = 0;
@@ -1750,7 +1789,7 @@
           const valid = await verifyCredential(pin, appState.adminAuth);
           if (!valid) {
             registerAuthFail();
-            openBlockModal("PIN Errato", "Il PIN del Gestionale Capo non è corretto.");
+            openBlockModal("PIN Errato", "Il PIN del Gestionale non è corretto.");
             return;
           }
         }
@@ -1767,13 +1806,13 @@
 
     function switchToAdminFromDriver() {
       if (!appState.adminAuth) {
-        openBlockModal("PIN non ancora creato", "Esci e crea il PIN dalla scheda <strong>Gestionale Capo</strong>.");
+        openBlockModal("PIN non ancora creato", "Esci e crea il PIN dalla scheda <strong>Gestionale</strong>.");
         return;
       }
       const backdrop = document.getElementById("modalBackdrop");
       const box = document.getElementById("modalBox");
       box.className = "modal-box";
-      document.getElementById("modalTitle").textContent = "PIN Gestionale Capo";
+      document.getElementById("modalTitle").textContent = "PIN Gestionale";
       document.getElementById("modalBody").innerHTML =
         '<p style="margin:0 0 10px 0;color:#cbd5e1;font-size:0.9rem;">Inserisci il PIN per aprire la Control Room.</p>' +
         '<input type="password" id="switchAdminPinInput" placeholder="PIN" />';
@@ -2294,19 +2333,117 @@
       }).join("");
     }
 
-    function buildTextReport(dayKey) {
-      const key = dayKey || todayKey();
-      const lines = ["📋 *REPORT BAIA CARICO LIVE* — " + dayLabel(key)];
-      logsForDay(key).slice().reverse().forEach(function (l) {
+    // righe del report in ordine cronologico (grassetto sul giro, niente numerazione dei passaggi)
+    function reportLinesFor(dayLogs) {
+      return dayLogs.slice().reverse().map(function (l) {
         const vanTag = String(l.vanId).startsWith("Jolly") ? l.vanId : "#" + l.vanId;
-        // tolgo la numerazione dei passaggi (1., 2., 3A., 3B., 4.) dal testo del report
         const cleanLabel = String(l.label).replace(/^\s*\d+[A-Za-z]?\.\s*/, "");
         const w = getWaitInfo(l);
         const waitTxt = w ? (w.running ? " ⏱ attesa in corso: " : " ⏱ tempo di attesa: ") + formatDuration(w.ms) : "";
-        lines.push("• [" + l.timeStr + "] " + vanTag + " (*" + l.route + "*) - " + l.driverName + ": " + cleanLabel + waitTxt);
+        return "• [" + l.timeStr + "] " + vanTag + " (*" + l.route + "*) - " + l.driverName + ": " + cleanLabel + waitTxt;
       });
-      if (lines.length === 1) lines.push("Nessun orario registrato.");
+    }
+
+    function buildTextReport(dayKey) {
+      const key = dayKey || todayKey();
+      const lines = ["📋 *REPORT BAIA CARICO LIVE* — " + dayLabel(key)];
+      const dayLogs = logsForDay(key);
+      if (!dayLogs.length) lines.push("Nessun orario registrato.");
+      else reportLinesFor(dayLogs).forEach(function (x) { lines.push(x); });
       return lines.join("\n");
+    }
+
+    // ---- report settimanale (lunedì - sabato) ----
+    const DAY_NAMES = ["DOMENICA", "LUNEDÌ", "MARTEDÌ", "MERCOLEDÌ", "GIOVEDÌ", "VENERDÌ", "SABATO"];
+
+    function parseDayKey(key) {
+      const p = String(key).split("-");
+      return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    }
+
+    function dayName(key) { return DAY_NAMES[parseDayKey(key).getDay()]; }
+
+    function weekDayKeys(key) {
+      const d = parseDayKey(key);
+      const off = (d.getDay() + 6) % 7; // lunedì = 0
+      const keys = [];
+      for (let i = 0; i < 6; i++) {
+        keys.push(dayKeyOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - off + i).getTime()));
+      }
+      return keys;
+    }
+
+    function waitAvgText(dayLogs) {
+      const w = collectWaits(dayLogs);
+      if (!w.length) return "";
+      let sum = 0;
+      w.forEach(function (x) { sum += x.ms; });
+      return "⏱ attesa media spese: " + formatDuration(sum / w.length) + " (" + w.length + (w.length === 1 ? " attesa)" : " attese)");
+    }
+
+    function weekMayBeIncomplete(keys) {
+      if (appState.logs.length < MAX_LOGS) return false;
+      const oldest = appState.logs[appState.logs.length - 1];
+      return !!(oldest && oldest.ts && oldest.ts > parseDayKey(keys[0]).getTime());
+    }
+
+    function buildWeeklyReport(key) {
+      const keys = weekDayKeys(key);
+      const lines = ["📋 *REPORT SETTIMANALE BAIA CARICO LIVE* — " + dayLabel(keys[0]) + " / " + dayLabel(keys[5])];
+      keys.forEach(function (k) {
+        lines.push("");
+        lines.push("*" + dayName(k) + " " + dayLabel(k) + "*");
+        const dl = logsForDay(k);
+        if (!dl.length) { lines.push("Nessun orario registrato."); return; }
+        reportLinesFor(dl).forEach(function (x) { lines.push(x); });
+        const avg = waitAvgText(dl);
+        if (avg) lines.push(avg);
+      });
+      if (weekMayBeIncomplete(keys)) {
+        lines.push("");
+        lines.push("⚠ Registro pieno: i primi giorni della settimana potrebbero essere incompleti.");
+      }
+      return lines.join("\n");
+    }
+
+    function copyWeeklyReport() {
+      const txt = buildWeeklyReport(getAdminDayKey());
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { showToast("Report settimanale copiato!"); })
+          .catch(function () { showToast("Copia non riuscita: usa Esporta TXT"); });
+      } else {
+        showToast("Copia non disponibile: usa Esporta TXT");
+      }
+    }
+
+    function exportWeeklyReportTxt() {
+      const key = getAdminDayKey();
+      const txt = buildWeeklyReport(key).replace(/\*/g, "");
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "report_settimanale_" + weekDayKeys(key)[0] + ".txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function renderWeekSummary() {
+      const box = document.getElementById("adminWeekSummary");
+      if (!box) return;
+      const keys = weekDayKeys(getAdminDayKey());
+      const title = '<div style="font-size:0.84rem;color:#cbd5e1;margin-bottom:6px;">Settimana dal <strong>' + dayLabel(keys[0]) + '</strong> al <strong>' + dayLabel(keys[5]) + '</strong></div>';
+      const rows = keys.map(function (k) {
+        const dl = logsForDay(k);
+        const name = dayName(k).charAt(0) + dayName(k).slice(1).toLowerCase();
+        const right = dl.length ? dl.length + " orari" : "—";
+        return '<div class="stat-row"><span><strong>' + name + '</strong> ' + dayLabel(k).slice(0, 5) + '</span><span>' + right + '</span></div>';
+      }).join("");
+      const warn = weekMayBeIncomplete(keys)
+        ? '<div style="color:#fcd34d;font-size:0.84rem;margin-top:8px;">⚠ Registro pieno: i primi giorni potrebbero essere incompleti.</div>' : "";
+      box.innerHTML = title + rows + warn;
     }
 
     function reportKeyFor(scope) {
@@ -2378,6 +2515,7 @@
       if (t) t.textContent = "Registro Completo — " + dayLabel(getAdminDayKey());
       renderHistoryList("adminHistoryList");
       renderWaitStats();
+      renderWeekSummary();
     }
 
     function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -2533,7 +2671,7 @@
     }
 
     // ==========================================
-    // GESTIONALE CAPO
+    // GESTIONALE
     // ==========================================
     function openAdminPanel() {
       const dayEl = document.getElementById("adminDayFilter");
@@ -2683,7 +2821,7 @@
           const timeStr = formatClock(new Date(now));
           mutate(function (st) {
             st.activeSessions.forEach(function (s) {
-              pushLog(st, s.driverName, s.vanId, s.route, "4. Reset baia dal Gestionale Capo", now, timeStr);
+              pushLog(st, s.driverName, s.vanId, s.route, "4. Reset baia dal Gestionale", now, timeStr);
             });
             st.activeSessions = [];
             st.assignments = [];
